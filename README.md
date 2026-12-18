@@ -2,6 +2,14 @@
   <img src="./sentinel-ir-banner.png" alt="Sentinel-IR - Give your AI agent a map, not the whole codebase" width="100%">
 </p>
 
+<p align="center">
+  <img src="./follower-welcome.svg" alt="Ahoj, nový followere! Díky, že jsi tady. Vítej v komunitě!" width="100%">
+</p>
+
+<p align="center">
+  <sub>Noví followeři, vítejte! Tohle je statické uvítání — GitHub profile README neumí zjistit, kdo právě začal sledovat profil.</sub>
+</p>
+
 # Give your AI agent a map, not the whole codebase.
 
 Sentinel-IR turns source code into compact structural facts, so AI agents can understand what code does without being handed every line.
