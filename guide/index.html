@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101225">
-  <meta name="description" content="Meet the Sentinel-IR Guide: an interactive, no-API project guide to compact code structure, the live playground, and honest limitations.">
+  <meta name="description" content="Meet the Sentinel-IR Guide: a colorful, no-API project guide with plain-language answers, a live playground, and honest limitations.">
   <title>Sentinel-IR Guide — Your map to code</title>
   <style>
     :root {
@@ -74,6 +74,18 @@
     .top-links { gap: 22px; color: var(--muted); font-size: 13px; }
     .top-links a { text-decoration: none; transition: color .2s ease; }
     .top-links a:hover { color: var(--cyan); }
+    .language-toggle {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, .045);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 800;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .language-toggle:hover, .reset-chat:hover { border-color: rgba(114, 229, 255, .5); background: rgba(114, 229, 255, .08); }
 
     .hero {
       position: relative;
@@ -211,7 +223,7 @@
       font-weight: 750;
       white-space: nowrap;
     }
-    .orbit-tag span { font-size: 14px; }
+    .orbit-tag > span:first-child { font-size: 14px; }
     .tag-one { top: 38px; right: 3px; animation: float 4.5s ease-in-out .2s infinite; }
     .tag-two { bottom: 42px; left: 0; animation: float 4.3s ease-in-out .65s infinite; }
     .tag-three { right: 8px; bottom: 22px; animation: float 5s ease-in-out .35s infinite; }
@@ -232,6 +244,17 @@
     }
     .chat-header { min-height: 69px; padding: 0 21px; border-bottom: 1px solid rgba(201, 188, 255, .11); }
     .chat-title { gap: 11px; font-size: 13px; font-weight: 800; }
+    .chat-tools { display: flex; align-items: center; gap: 16px; }
+    .reset-chat {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #d3cdeb;
+      background: transparent;
+      cursor: pointer;
+      font-size: 11px;
+      transition: border-color .2s ease, background .2s ease;
+    }
     .mini-bot {
       display: grid;
       width: 34px;
@@ -286,6 +309,19 @@
       background: rgba(137, 99, 202, .18);
     }
     .bubble a { color: var(--cyan); text-underline-offset: 3px; }
+    .answer-link {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border: 1px solid rgba(114, 229, 255, .25);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(114, 229, 255, .07);
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .answer-link:hover { border-color: rgba(114, 229, 255, .58); background: rgba(114, 229, 255, .12); }
     .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 21px 17px 58px; }
     .prompt {
       padding: 8px 11px;
@@ -356,7 +392,9 @@
 
     @media (max-width: 500px) {
       .page { width: min(100% - 28px, 1120px); padding-top: 18px; }
-      .top-links { gap: 13px; font-size: 11px; }
+      .top-links { gap: 0; font-size: 11px; }
+      .top-links a { display: none; }
+      .language-toggle { padding: 7px 9px; }
       .brand { gap: 8px; font-size: 12px; }
       .brand-mark { width: 31px; height: 31px; }
       .hero { padding-top: 38px; }
@@ -364,6 +402,10 @@
       .orbit { min-height: 205px; transform: scale(.9); }
       .orbit-tag { display: none; }
       .chat-header { min-height: 62px; padding: 0 14px; }
+      .chat-tools { gap: 9px; }
+      .reset-chat { padding: 6px 8px; font-size: 10px; }
+      .chat-status { font-size: 0; }
+      .chat-status .live-dot { width: 8px; height: 8px; }
       .messages { padding: 16px 13px; }
       .message { max-width: 93%; }
       .quick-prompts { gap: 7px; padding: 0 13px 15px; }
@@ -386,40 +428,44 @@
         <span>JAKUB <span style="color:#a7a4c4">/</span> SENTINEL-IR</span>
       </a>
       <div class="top-links">
-        <a href="https://sentinel-ir-playground-dc30c8.gitlab.io/">Playground</a>
-        <a href="https://github.com/jakcmencz/sentinel-ir">GitHub</a>
+        <a href="https://sentinel-ir-playground-dc30c8.gitlab.io/" data-i18n="navPlayground">Playground</a>
+        <a href="https://github.com/jakcmencz/sentinel-ir" data-i18n="navGithub">GitHub</a>
+        <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch to Czech">Čeština</button>
       </div>
     </nav>
 
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Your friendly project guide</div>
-        <h1 id="page-title">Code has a map.<br><span class="gradient-text">Let's explore.</span></h1>
-        <p>Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.</p>
+        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> <span data-i18n="eyebrow">Your friendly project guide</span></div>
+        <h1 id="page-title"><span data-i18n="headline">Code has a map.</span><br><span class="gradient-text" data-i18n="headlineAccent">Let's explore.</span></h1>
+        <p data-i18n="intro">Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#ask">✦ &nbsp;Ask me anything</a>
-          <a class="button button-secondary" href="https://sentinel-ir-playground-dc30c8.gitlab.io/">Open the live playground ↗</a>
+          <a class="button button-primary" href="#ask" data-i18n="askCta">✦ &nbsp;Ask me anything</a>
+          <a class="button button-secondary" href="https://sentinel-ir-playground-dc30c8.gitlab.io/" data-i18n="playgroundCta">Open the live playground ↗</a>
         </div>
       </div>
       <div class="orbit" aria-hidden="true">
         <div class="orb-glow"></div>
         <span class="spark spark-one"></span><span class="spark spark-two"></span><span class="spark spark-three"></span>
-        <div class="orbit-tag tag-one"><span>⚡</span> Less prompt baggage</div>
-        <div class="orbit-tag tag-two"><span>🗺️</span> More useful structure</div>
-        <div class="orbit-tag tag-three"><span>🛡️</span> Honest about limits</div>
+        <div class="orbit-tag tag-one"><span>⚡</span> <span data-i18n="tagPrompt">Less prompt baggage</span></div>
+        <div class="orbit-tag tag-two"><span>🗺️</span> <span data-i18n="tagStructure">More useful structure</span></div>
+        <div class="orbit-tag tag-three"><span>🛡️</span> <span data-i18n="tagLimits">Honest about limits</span></div>
         <div class="bot"><div class="bot-face"><div class="eyes"><i></i><i></i></div><div class="smile"></div></div></div>
       </div>
     </section>
 
     <section id="ask" aria-labelledby="chat-heading">
       <div class="section-heading">
-        <h2 id="chat-heading">A little context goes a long way.</h2>
-        <p>Pick a prompt or type your question</p>
+        <h2 id="chat-heading" data-i18n="chatHeading">A little context goes a long way.</h2>
+        <p data-i18n="chatSubheading">Pick a prompt or type your question</p>
       </div>
       <div class="chat-card">
         <div class="chat-header">
-          <div class="chat-title"><span class="mini-bot" aria-hidden="true">✳</span> Sentinel-IR Guide</div>
-          <div class="chat-status"><span class="live-dot" aria-hidden="true"></span> Here to help</div>
+          <div class="chat-title"><span class="mini-bot" aria-hidden="true">✳</span> <span data-i18n="chatTitle">Sentinel-IR Guide</span></div>
+          <div class="chat-tools">
+            <div class="chat-status"><span class="live-dot" aria-hidden="true"></span> <span data-i18n="chatStatus">Here to help</span></div>
+            <button class="reset-chat" id="reset-chat" type="button" data-i18n="reset">Start over</button>
+          </div>
         </div>
         <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
           <div class="message">
@@ -427,91 +473,240 @@
             <div class="bubble">Welcome! I can give you the quick tour, point you to the playground, or explain what Sentinel-IR does (and doesn't do). What are you curious about?</div>
           </div>
         </div>
-        <div class="quick-prompts" aria-label="Suggested questions">
-          <button class="prompt" type="button">What is Sentinel-IR?</button>
-          <button class="prompt" type="button">How does it work?</button>
-          <button class="prompt" type="button">Show me the playground</button>
-          <button class="prompt" type="button">Is it a security scanner?</button>
-          <button class="prompt" type="button">What languages are supported?</button>
+        <div class="quick-prompts" aria-label="Suggested questions" data-i18n-aria="suggestions">
+          <button class="prompt" type="button" data-intent="plain">Explain it simply</button>
+          <button class="prompt" type="button" data-intent="how">How does it work?</button>
+          <button class="prompt" type="button" data-intent="playground">Show me the playground</button>
+          <button class="prompt" type="button" data-intent="security">Is it a security scanner?</button>
+          <button class="prompt" type="button" data-intent="languages">What languages are supported?</button>
         </div>
         <form class="input-row" id="question-form">
-          <label class="sr-only" for="question">Ask the Sentinel-IR Guide a question</label>
-          <input id="question" name="question" type="text" maxlength="240" autocomplete="off" placeholder="Type a question…">
-          <button class="send" type="submit" aria-label="Send question">↑</button>
+          <label class="sr-only" for="question" data-i18n="inputLabel">Ask the Sentinel-IR Guide a question</label>
+          <input id="question" name="question" type="text" maxlength="240" autocomplete="off" placeholder="Type a question…" aria-describedby="privacy-note">
+          <button class="send" type="submit" aria-label="Send question" data-i18n-aria="send">↑</button>
         </form>
-        <p class="fine-print">This is a small, pre-written project guide—not a generative AI. It runs in your browser, uses no API, and sends no questions anywhere.</p>
+        <p class="fine-print" id="privacy-note" data-i18n="privacy">This is a small, pre-written project guide—not a generative AI. It runs in your browser, uses no API, and sends no questions anywhere.</p>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Built with curiosity, tests, and a healthy suspicion of “probably safe”.</span>
-      <span class="footer-note">Made for humans and the agents they build. <a href="https://github.com/jakcmencz/jakcmencz">Meet Jakub ↗</a></span>
+      <span data-i18n="footerLine">Built with curiosity, tests, and a healthy suspicion of “probably safe”.</span>
+      <span class="footer-note"><span data-i18n="footerNote">Made for humans and the agents they build.</span> <a href="https://github.com/jakcmencz/jakcmencz" data-i18n="meetJakub">Meet Jakub ↗</a></span>
     </footer>
   </main>
   <script>
     (() => {
-      const messages = document.querySelector("#messages");
+      const messageList = document.querySelector("#messages");
       const form = document.querySelector("#question-form");
       const input = document.querySelector("#question");
-      const playground = "https://sentinel-ir-playground-dc30c8.gitlab.io/";
-      const answers = [
-        {
-          match: /\b(what|tell me|explain|about|is|does|do)\b.*\b(sentinel|ir|project|library|tool|map)\b|\b(sentinel-ir|sentinel ir)\b/i,
-          text: "Sentinel-IR turns source code into a compact structural map: things like imports, exports, routes, environment access, and risk signals with source locations. It helps an AI reason about code structure without reading every line."
+      const localeToggle = document.querySelector("#language-toggle");
+      const playgroundUrl = "https://sentinel-ir-playground-dc30c8.gitlab.io/";
+      const npmUrl = "https://www.npmjs.com/package/sentinel-ir";
+      const mcpUrl = "https://www.npmjs.com/package/sentinel-ir-mcp";
+      const copy = {
+        en: {
+          pageTitle: "Sentinel-IR Guide — Your map to code",
+          description: "Meet the Sentinel-IR Guide: a colorful, no-API project guide with plain-language answers, a live playground, and honest limitations.",
+          navPlayground: "Playground",
+          navGithub: "GitHub",
+          language: "Čeština",
+          languageLabel: "Switch to Czech",
+          eyebrow: "Your friendly project guide",
+          headline: "Code has a map.",
+          headlineAccent: "Let's explore.",
+          intro: "Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.",
+          askCta: "✦  Ask me anything",
+          playgroundCta: "Open the live playground ↗",
+          tagPrompt: "Less prompt baggage",
+          tagStructure: "More useful structure",
+          tagLimits: "Honest about limits",
+          chatHeading: "A little context goes a long way.",
+          chatSubheading: "Pick a prompt or type your question",
+          chatTitle: "Sentinel-IR Guide",
+          chatStatus: "Here to help",
+          reset: "Start over",
+          suggestions: "Suggested questions",
+          inputLabel: "Ask the Sentinel-IR Guide a question",
+          placeholder: "Type a question…",
+          send: "Send question",
+          privacy: "This is a small, pre-written project guide—not a generative AI. It runs in your browser, uses no API, and sends no questions anywhere.",
+          footerLine: "Built with curiosity, tests, and a healthy suspicion of “probably safe”.",
+          footerNote: "Made for humans and the agents they build.",
+          meetJakub: "Meet Jakub ↗",
+          welcome: "Welcome! I can explain the project in plain language, show you the playground, or help you figure out whether it fits your needs. Pick a question below or ask in your own words.",
+          fallback: "I'm a small guide with a few ready-made answers, so I may have missed that one. Try asking what Sentinel-IR does, how it works, what languages it supports, or whether it's a security scanner.",
+          promptPlain: "Explain it simply",
+          promptHow: "How does it work?",
+          promptPlayground: "Show me the playground",
+          promptSecurity: "Is it a security scanner?",
+          promptLanguages: "What languages are supported?",
+          linkPlayground: "Try the live playground ↗",
+          linkNpm: "See the npm package ↗",
+          linkMcp: "Explore Sentinel-IR-MCP ↗",
+          answer: {
+            plain: "In simple terms: Sentinel-IR makes a compact map of a code file. Instead of asking an AI to read every line, it can show useful landmarks like imports, routes, and risk signals.",
+            how: "Sentinel-IR uses Tree-sitter to read the structure of supported code, then turns it into a compact map. It intentionally leaves out most comments, string contents, and function bodies—it's a map, not a copy of the source.",
+            playground: "The quickest way to see what it does is to try the live playground. No installation needed.",
+            languages: "The library currently supports JavaScript, TypeScript, TSX, Python, and Rust.",
+            security: "No—Sentinel-IR is not a complete security scanner. A low risk label is not a safety guarantee, and analysis can be incomplete. Use it as extra context, not a replacement for security review and tests.",
+            mcp: "Sentinel-IR-MCP is a local, read-only helper for compatible AI clients. It can inspect only folders you explicitly allow; it doesn't edit files, run commands, or open network connections.",
+            install: "The easiest first step is the browser playground—nothing to install. If you'd like to build with the library, find the npm package here.",
+            ai: "The idea is to give an AI a compact structural view of code instead of the whole file. This can reduce prompt baggage, but it doesn't eliminate prompt injection or replace careful review.",
+            maintainer: "Jakub is the project maintainer. He sets the direction, writes the specs, decides what counts as good evidence, and approves releases. AI agents help with implementation; tests and CI are part of the process."
+          }
         },
-        {
-          match: /\b(how|under the hood|work|works|built|tree.?sitter|parse|parsing)\b/i,
-          text: "It uses Tree-sitter to parse supported source files, then extracts structural facts into a compact representation. It deliberately leaves out most comments, string bodies, and function bodies—so the result is a map, not a copy of the source."
-        },
-        {
-          match: /\b(playground|try|demo|browser|online|live)\b/i,
-          text: `The live playground is the quickest way to try it: <a href="${playground}" target="_blank" rel="noopener noreferrer">open the Sentinel-IR playground ↗</a>.`
-        },
-        {
-          match: /\b(language|languages|support|supported|javascript|typescript|python|rust|tsx)\b/i,
-          text: "The library currently supports JavaScript, TypeScript, TSX, Python, and Rust."
-        },
-        {
-          match: /\b(security|scanner|safe|safety|risk|vulnerabilit|secure)\b/i,
-          text: "Important nuance: Sentinel-IR is not a complete security scanner, and a low risk label is not a safety guarantee. Analysis can be incomplete, and the structural output is intentionally lossy. Keep normal code review and tests in the loop."
-        },
-        {
-          match: /\b(mcp|server|filesystem|folder|local|permission|read.?only)\b/i,
-          text: "Sentinel-IR-MCP is a local, read-only MCP server. It can analyze only the folders you explicitly allow; it applies file and scan limits, and it doesn't edit project files, execute commands, or open network connections."
-        },
-        {
-          match: /\b(install|npm|package|getting started|start|begin|first step)\b/i,
-          text: "Want the easiest first step? Try the browser playground—nothing to install. If you want the npm package, it's here: <a href=\"https://www.npmjs.com/package/sentinel-ir\" target=\"_blank\" rel=\"noopener noreferrer\">sentinel-ir on npm ↗</a>."
-        },
-        {
-          match: /\b(agent|ai|llm|token|prompt)\b/i,
-          text: "The idea is to give an AI a compact, structural view of code rather than the whole file. That can reduce prompt baggage, but it doesn't eliminate prompt injection or replace careful review."
-        },
-        {
-          match: /\b(who|author|jakub|maintainer|built by)\b/i,
-          text: "Jakub is the project maintainer. He sets the direction, writes specs, decides what evidence is acceptable, and approves releases. AI agents help with implementation; tests and CI are part of the deal."
+        cs: {
+          pageTitle: "Průvodce Sentinel-IR — Mapa ke kódu",
+          description: "Poznej průvodce Sentinel-IR: barevný webový průvodce projektu, který odpovídá česky, bez AI API a bez odesílání dotazů.",
+          navPlayground: "Vyzkoušet",
+          navGithub: "GitHub",
+          language: "English",
+          languageLabel: "Switch to English",
+          eyebrow: "Tvůj přátelský průvodce projektem",
+          headline: "Kód má svou mapu.",
+          headlineAccent: "Pojďme ji prozkoumat.",
+          intro: "Ahoj, jsem průvodce Sentinel-IR. Vysvětlím, jak projekt převádí zdrojový kód do přehledné mapy, nebo ti ukážu, kde začít.",
+          askCta: "✦  Zeptej se mě",
+          playgroundCta: "Otevřít živé hřiště ↗",
+          tagPrompt: "Méně textu pro AI",
+          tagStructure: "Užitečná struktura",
+          tagLimits: "Na rovinu o limitech",
+          chatHeading: "Stačí malý kontext.",
+          chatSubheading: "Vyber otázku nebo napiš vlastní",
+          chatTitle: "Průvodce Sentinel-IR",
+          chatStatus: "Rád pomůžu",
+          reset: "Začít znovu",
+          suggestions: "Návrhy otázek",
+          inputLabel: "Polož průvodci Sentinel-IR otázku",
+          placeholder: "Napiš otázku…",
+          send: "Odeslat otázku",
+          privacy: "Jsem malý průvodce s předpřipravenými odpověďmi, ne generativní AI. Běžím přímo v prohlížeči, nepoužívám API a tvé otázky nikam neposílám.",
+          footerLine: "Vytvořeno se zvědavostí, testy a zdravou nedůvěrou k „asi bezpečné“.",
+          footerNote: "Pro lidi a agenty, které tvoří.",
+          meetJakub: "Poznej Jakuba ↗",
+          welcome: "Vítej! Jednoduše vysvětlím, co projekt dělá, ukážu ti hřiště nebo pomůžu zjistit, jestli se ti hodí. Vyber si otázku níže, nebo napiš vlastní.",
+          fallback: "Na tuhle otázku nemám připravenou přesnou odpověď. Zkus se zeptat, co Sentinel-IR dělá, jak funguje, jaké jazyky podporuje nebo jestli je to bezpečnostní skener.",
+          promptPlain: "Vysvětli mi to jednoduše",
+          promptHow: "Jak to funguje?",
+          promptPlayground: "Chci si to vyzkoušet",
+          promptSecurity: "Je to bezpečnostní skener?",
+          promptLanguages: "Jaké jazyky podporuje?",
+          linkPlayground: "Vyzkoušet živé hřiště ↗",
+          linkNpm: "Zobrazit balíček na npm ↗",
+          linkMcp: "Poznat Sentinel-IR-MCP ↗",
+          answer: {
+            plain: "Jednoduše řečeno: Sentinel-IR vytvoří stručnou mapu souboru se zdrojovým kódem. AI pak nemusí číst každý řádek — uvidí užitečné body, například importy, routy nebo signály rizik.",
+            how: "Sentinel-IR pomocí Tree-sitteru přečte strukturu podporovaného kódu a převede ji na přehlednou mapu. Většinu komentářů, textů a těl funkcí záměrně vynechává — je to mapa, ne kopie zdrojového kódu.",
+            playground: "Nejrychleji zjistíš, jak to funguje, když otevřeš živé hřiště. Nic se neinstaluje.",
+            languages: "Knihovna aktuálně podporuje JavaScript, TypeScript, TSX, Python a Rust.",
+            security: "Ne — Sentinel-IR není úplný bezpečnostní skener. Nízké hodnocení rizika nezaručuje bezpečnost a analýza může být neúplná. Ber ho jako doplňující kontext, ne jako náhradu bezpečnostní kontroly a testů.",
+            mcp: "Sentinel-IR-MCP je lokální pomocník pro kompatibilní AI nástroje, který soubory pouze čte. Prohlíží jen složky, které výslovně povolíš; neupravuje soubory, nespouští příkazy a nepřipojuje se k síti.",
+            install: "Nejjednodušší začátek je webové hřiště — nic neinstaluješ. Pokud chceš knihovnu použít ve svém projektu, tady najdeš balíček pro npm.",
+            ai: "Cílem je dát AI stručný přehled struktury kódu místo celého souboru. Může to omezit zbytečný text v zadání, ale neodstraní to prompt injection ani potřebu pečlivé kontroly.",
+            maintainer: "Jakub je správcem projektu. Určuje jeho směr, připravuje zadání, rozhoduje, jaké důkazy stačí, a schvaluje vydání. S implementací pomáhají AI agenti; testy a CI jsou součástí procesu."
+          }
         }
-      ];
+      };
+      const promptKeys = {
+        plain: "promptPlain",
+        how: "promptHow",
+        playground: "promptPlayground",
+        security: "promptSecurity",
+        languages: "promptLanguages"
+      };
+      const keywordGroups = {
+        security: ["security", "scanner", "secure", "safe", "safety", "risk", "trust", "vulnerabil", "bezpec", "zabezpec", "skener", "rizik", "duverovat"],
+        languages: ["language", "languages", "javascript", "typescript", "python", "rust", "tsx", "jazyk", "jazyc", "podpor"],
+        playground: ["playground", "demo", "try", "browser", "online", "live", "vyzkous", "zkus", "ukaz", "prohlizec", "hriste"],
+        install: ["install", "npm", "package", "getting started", "first step", "nainstal", "instal", "balicek", "zacat"],
+        mcp: ["mcp", "filesystem", "folder", "local", "permission", "read-only", "slozk", "lokal", "opravnen"],
+        maintainer: ["who", "author", "jakub", "maintainer", "built by", "kdo", "autor", "udelal", "tvurc"],
+        plain: ["what", "explain", "simple", "simply", "sentinel", "project", "library", "tool", "map", "co je", "co dela", "vysvetli", "jednoduse", "jednoduch", "mapa"],
+        how: ["how", "work", "works", "tree-sitter", "treesitter", "parse", "parsing", "jak", "funguje", "princip", "kapotou"],
+        ai: ["agent", "llm", "token", "prompt", "umelou inteligenc", "umela inteligenc"]
+      };
 
-      function addMessage(text, kind) {
+      let locale = navigator.language.toLowerCase().startsWith("cs") ? "cs" : "en";
+      let transcript = [{ kind: "assistant", key: "welcome" }];
+
+      function setInterfaceLanguage() {
+        const words = copy[locale];
+        document.documentElement.lang = locale;
+        document.title = words.pageTitle;
+        document.querySelector('meta[name="description"]').content = words.description;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          const key = element.dataset.i18n;
+          if (words[key]) element.textContent = words[key];
+        });
+        document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+          const key = element.dataset.i18nAria;
+          if (words[key]) element.setAttribute("aria-label", words[key]);
+        });
+        input.placeholder = words.placeholder;
+        localeToggle.textContent = words.language;
+        localeToggle.setAttribute("aria-label", words.languageLabel);
+        document.querySelectorAll(".prompt").forEach((button) => {
+          button.textContent = words[promptKeys[button.dataset.intent]];
+        });
+        renderTranscript();
+      }
+
+      function normalize(question) {
+        return question.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+      }
+
+      function detectIntent(question) {
+        const normalized = normalize(question);
+        const priority = ["security", "languages", "playground", "install", "mcp", "maintainer", "how", "plain", "ai"];
+        return priority.find((intent) =>
+          keywordGroups[intent].some((word) => normalized.includes(normalize(word))) ||
+          (intent === "ai" && /(^|\W)ai($|\W)/.test(normalized))
+        ) || null;
+      }
+
+      function createMessage(message) {
         const row = document.createElement("div");
-        row.className = `message ${kind}`;
+        row.className = `message ${message.kind}`;
         const avatar = document.createElement("span");
         avatar.className = "message-avatar";
         avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = kind === "user" ? "☺" : "✳";
+        avatar.textContent = message.kind === "user" ? "☺" : "✳";
         const bubble = document.createElement("div");
         bubble.className = "bubble";
-        if (kind === "user") bubble.textContent = text;
-        else bubble.innerHTML = text;
+        if (message.kind === "user") {
+          bubble.textContent = message.text;
+        } else if (message.intent) {
+          const answer = copy[locale].answer[message.intent];
+          bubble.textContent = answer;
+          const linkKey = {
+            playground: "linkPlayground",
+            install: "linkNpm",
+            mcp: "linkMcp"
+          }[message.intent];
+          const linkUrl = {
+            playground: playgroundUrl,
+            install: npmUrl,
+            mcp: mcpUrl
+          }[message.intent];
+          if (linkKey) {
+            const link = document.createElement("a");
+            link.className = "answer-link";
+            link.href = linkUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = copy[locale][linkKey];
+            bubble.append(document.createElement("br"), link);
+          }
+        } else {
+          bubble.textContent = copy[locale][message.key];
+        }
         row.append(avatar, bubble);
-        messages.append(row);
-        messages.scrollTop = messages.scrollHeight;
+        return row;
       }
 
-      function reply(question) {
-        const answer = answers.find((item) => item.match.test(question));
-        addMessage(answer ? answer.text : "I'm a small guide with a few ready-made answers, so I may have missed that one. Try asking what Sentinel-IR does, how it works, what languages it supports, or whether it's a security scanner.", "assistant");
+      function renderTranscript() {
+        messageList.replaceChildren(...transcript.map(createMessage));
+        messageList.scrollTop = messageList.scrollHeight;
       }
 
       form.addEventListener("submit", (event) => {
@@ -521,18 +716,36 @@
           input.focus();
           return;
         }
-        addMessage(question, "user");
+        transcript.push({ kind: "user", text: question });
+        const intent = detectIntent(question);
+        transcript.push(intent ? { kind: "assistant", intent } : { kind: "assistant", key: "fallback" });
         input.value = "";
-        reply(question);
+        renderTranscript();
         input.focus();
       });
 
       document.querySelector(".quick-prompts").addEventListener("click", (event) => {
         const button = event.target.closest("button");
         if (!button) return;
-        addMessage(button.textContent, "user");
-        reply(button.textContent);
+        const intent = button.dataset.intent;
+        transcript.push({ kind: "user", text: copy[locale][promptKeys[intent]] });
+        transcript.push({ kind: "assistant", intent });
+        renderTranscript();
       });
+
+      localeToggle.addEventListener("click", () => {
+        locale = locale === "en" ? "cs" : "en";
+        setInterfaceLanguage();
+      });
+
+      document.querySelector("#reset-chat").addEventListener("click", () => {
+        transcript = [{ kind: "assistant", key: "welcome" }];
+        input.value = "";
+        renderTranscript();
+        input.focus();
+      });
+
+      setInterfaceLanguage();
     })();
   </script>
 </body>
