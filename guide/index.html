@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101225">
+  <meta name="description" content="Meet the Sentinel-IR Guide: an interactive, no-API project guide to compact code structure, the live playground, and honest limitations.">
+  <title>Sentinel-IR Guide — Your map to code</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f5ff;
+      --muted: #bbb9d4;
+      --panel: rgba(25, 27, 55, .82);
+      --line: rgba(201, 188, 255, .16);
+      --cyan: #72e5ff;
+      --violet: #c59aff;
+      --pink: #ff8bc2;
+      --green: #89f0c2;
+      --gold: #ffdb70;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 9%, rgba(80, 71, 162, .32), transparent 34rem),
+        radial-gradient(ellipse at 90% 36%, rgba(122, 49, 122, .22), transparent 34rem),
+        #101225;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 4px;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 54px;
+    }
+
+    .topbar, .brand, .top-links, .eyebrow, .section-heading, .chat-header, .chat-title, .chat-status, .input-row, .footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar, .section-heading, .chat-header, .input-row, .footer {
+      justify-content: space-between;
+    }
+
+    .brand { gap: 11px; font-size: 14px; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(114, 229, 255, .52);
+      border-radius: 12px;
+      color: var(--cyan);
+      background: linear-gradient(145deg, rgba(114, 229, 255, .16), rgba(197, 154, 255, .2));
+      box-shadow: 0 0 25px rgba(114, 229, 255, .12);
+    }
+    .top-links { gap: 22px; color: var(--muted); font-size: 13px; }
+    .top-links a { text-decoration: none; transition: color .2s ease; }
+    .top-links a:hover { color: var(--cyan); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 335px;
+      align-items: center;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 28px;
+      padding: 49px 20px 34px;
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow {
+      width: fit-content;
+      gap: 9px;
+      margin-bottom: 20px;
+      color: #d7ceff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px rgba(137, 240, 194, .9);
+    }
+    h1 {
+      max-width: 680px;
+      margin: 0;
+      font-size: clamp(42px, 6vw, 72px);
+      line-height: .98;
+      letter-spacing: -.065em;
+    }
+    .gradient-text {
+      color: var(--violet);
+      background: linear-gradient(95deg, var(--cyan) 2%, var(--violet) 48%, var(--pink) 96%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-copy > p {
+      max-width: 540px;
+      margin: 22px 0 0;
+      color: #c9c7de;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary {
+      color: #17132d;
+      background: linear-gradient(100deg, #90edff, #d0a6ff 56%, #ffacd1);
+      box-shadow: 0 8px 30px rgba(197, 154, 255, .22);
+    }
+    .button-primary:hover { box-shadow: 0 10px 38px rgba(197, 154, 255, .34); }
+    .button-secondary {
+      border-color: var(--line);
+      color: var(--ink);
+      background: rgba(255, 255, 255, .035);
+    }
+    .button-secondary:hover { border-color: rgba(114, 229, 255, .46); }
+
+    .orbit {
+      position: relative;
+      display: grid;
+      min-height: 275px;
+      place-items: center;
+      isolation: isolate;
+    }
+    .orbit::before, .orbit::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(197, 154, 255, .19);
+      border-radius: 50%;
+      transform: rotate(-24deg);
+    }
+    .orbit::before { width: 275px; height: 156px; }
+    .orbit::after { width: 218px; height: 218px; border-color: rgba(114, 229, 255, .12); }
+    .orb-glow {
+      position: absolute;
+      z-index: -1;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(114, 229, 255, .18), rgba(197, 154, 255, .24), rgba(255, 139, 194, .15));
+      filter: blur(35px);
+      animation: breathe 5s ease-in-out infinite alternate;
+    }
+    .bot {
+      position: relative;
+      display: grid;
+      width: 142px;
+      height: 142px;
+      place-items: center;
+      border: 1px solid rgba(220, 207, 255, .45);
+      border-radius: 42px;
+      background: linear-gradient(145deg, rgba(46, 58, 103, .96), rgba(49, 34, 84, .96));
+      box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 20px 80px rgba(9, 10, 28, .5), 0 0 55px rgba(157, 125, 255, .18);
+      animation: float 4s ease-in-out infinite;
+    }
+    .bot-face { position: relative; width: 84px; height: 62px; border: 2px solid #d6d5f3; border-radius: 22px; background: linear-gradient(135deg, #222b4d, #34315d); }
+    .bot-face::before { position: absolute; top: -13px; left: 39px; width: 3px; height: 12px; content: ""; background: #d6d5f3; }
+    .bot-face::after { position: absolute; top: -18px; left: 34px; width: 12px; height: 12px; content: ""; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 16px var(--cyan); }
+    .eyes { display: flex; justify-content: center; gap: 23px; padding-top: 17px; }
+    .eyes i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px rgba(114, 229, 255, .85); }
+    .smile { width: 23px; height: 10px; margin: 8px auto 0; border-bottom: 2px solid #d6d5f3; border-radius: 0 0 50% 50%; }
+    .orbit-tag {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid rgba(220, 207, 255, .18);
+      border-radius: 13px;
+      color: #e6e1f7;
+      background: rgba(25, 27, 55, .9);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .orbit-tag span { font-size: 14px; }
+    .tag-one { top: 38px; right: 3px; animation: float 4.5s ease-in-out .2s infinite; }
+    .tag-two { bottom: 42px; left: 0; animation: float 4.3s ease-in-out .65s infinite; }
+    .tag-three { right: 8px; bottom: 22px; animation: float 5s ease-in-out .35s infinite; }
+    .spark { position: absolute; width: 7px; height: 7px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 15px var(--gold); transform: rotate(45deg); }
+    .spark-one { top: 36px; left: 27px; }
+    .spark-two { top: 78px; right: 5px; width: 5px; height: 5px; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+    .spark-three { bottom: 36px; right: 59px; width: 5px; height: 5px; background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+    .section-heading { gap: 16px; margin: 5px 0 16px; }
+    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .chat-card {
+      overflow: hidden;
+      border: 1px solid rgba(201, 188, 255, .19);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(28, 30, 60, .94), rgba(19, 21, 43, .96));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .04);
+    }
+    .chat-header { min-height: 69px; padding: 0 21px; border-bottom: 1px solid rgba(201, 188, 255, .11); }
+    .chat-title { gap: 11px; font-size: 13px; font-weight: 800; }
+    .mini-bot {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(114, 229, 255, .34);
+      border-radius: 12px;
+      color: var(--cyan);
+      background: linear-gradient(135deg, rgba(114, 229, 255, .13), rgba(197, 154, 255, .16));
+    }
+    .chat-status { gap: 7px; color: #b7dcca; font-size: 11px; }
+    .chat-status .live-dot { width: 6px; height: 6px; }
+    .messages {
+      display: flex;
+      min-height: 208px;
+      max-height: 330px;
+      flex-direction: column;
+      gap: 13px;
+      overflow-y: auto;
+      padding: 21px;
+      scrollbar-color: #55527c transparent;
+    }
+    .message { display: flex; max-width: 84%; align-items: flex-start; gap: 9px; animation: appear .24s ease-out both; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message-avatar {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      place-items: center;
+      border: 1px solid rgba(201, 188, 255, .16);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: rgba(255, 255, 255, .055);
+      font-size: 13px;
+    }
+    .user .message-avatar { color: #f6b6d5; }
+    .bubble {
+      padding: 11px 14px;
+      border: 1px solid rgba(201, 188, 255, .12);
+      border-radius: 5px 16px 16px;
+      color: #e4e1f4;
+      background: rgba(255, 255, 255, .045);
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .user .bubble {
+      border-color: rgba(197, 154, 255, .19);
+      border-radius: 16px 5px 16px 16px;
+      color: #f7efff;
+      background: rgba(137, 99, 202, .18);
+    }
+    .bubble a { color: var(--cyan); text-underline-offset: 3px; }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 21px 17px 58px; }
+    .prompt {
+      padding: 8px 11px;
+      border: 1px solid rgba(197, 154, 255, .24);
+      border-radius: 999px;
+      color: #dcd5f5;
+      background: rgba(154, 119, 219, .08);
+      cursor: pointer;
+      font-size: 11px;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .prompt:hover { transform: translateY(-1px); border-color: rgba(114, 229, 255, .55); background: rgba(114, 229, 255, .09); }
+    .input-row { gap: 12px; padding: 14px 18px; border-top: 1px solid rgba(201, 188, 255, .11); }
+    .input-row input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(201, 188, 255, .16);
+      border-radius: 13px;
+      color: var(--ink);
+      background: rgba(5, 7, 22, .34);
+      font-size: 13px;
+    }
+    .input-row input::placeholder { color: #8887a6; }
+    .send {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 13px;
+      color: #17132d;
+      background: linear-gradient(135deg, var(--cyan), #c8a4ff);
+      cursor: pointer;
+      font-size: 19px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .send:hover { transform: translateY(-2px); box-shadow: 0 5px 22px rgba(114, 229, 255, .24); }
+    .fine-print { margin: 0; padding: 0 20px 15px; color: #9290ad; font-size: 10px; line-height: 1.6; }
+
+    .footer { gap: 15px; margin-top: 26px; padding: 0 2px; color: #9694b0; font-size: 11px; }
+    .footer a { color: #cbc3e8; text-decoration-color: rgba(203, 195, 232, .35); text-underline-offset: 3px; }
+    .footer-note { text-align: right; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes breathe { from { opacity: .7; transform: scale(.92); } to { opacity: 1; transform: scale(1.08); } }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 760px) {
+      .hero { min-height: 0; grid-template-columns: 1fr; gap: 0; padding: 45px 4px 24px; }
+      .hero-copy > p { max-width: 610px; }
+      .orbit { min-height: 250px; margin-top: 10px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+
+    @media (max-width: 500px) {
+      .page { width: min(100% - 28px, 1120px); padding-top: 18px; }
+      .top-links { gap: 13px; font-size: 11px; }
+      .brand { gap: 8px; font-size: 12px; }
+      .brand-mark { width: 31px; height: 31px; }
+      .hero { padding-top: 38px; }
+      .hero-copy > p { font-size: 14px; }
+      .orbit { min-height: 205px; transform: scale(.9); }
+      .orbit-tag { display: none; }
+      .chat-header { min-height: 62px; padding: 0 14px; }
+      .messages { padding: 16px 13px; }
+      .message { max-width: 93%; }
+      .quick-prompts { gap: 7px; padding: 0 13px 15px; }
+      .prompt { font-size: 10px; }
+      .input-row { padding: 12px; }
+      .footer { align-items: flex-start; flex-direction: column; }
+      .footer-note { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="https://github.com/jakcmencz/jakcmencz" aria-label="Jakub's GitHub profile">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>JAKUB <span style="color:#a7a4c4">/</span> SENTINEL-IR</span>
+      </a>
+      <div class="top-links">
+        <a href="https://sentinel-ir-playground-dc30c8.gitlab.io/">Playground</a>
+        <a href="https://github.com/jakcmencz/sentinel-ir">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Your friendly project guide</div>
+        <h1 id="page-title">Code has a map.<br><span class="gradient-text">Let's explore.</span></h1>
+        <p>Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#ask">✦ &nbsp;Ask me anything</a>
+          <a class="button button-secondary" href="https://sentinel-ir-playground-dc30c8.gitlab.io/">Open the live playground ↗</a>
+        </div>
+      </div>
+      <div class="orbit" aria-hidden="true">
+        <div class="orb-glow"></div>
+        <span class="spark spark-one"></span><span class="spark spark-two"></span><span class="spark spark-three"></span>
+        <div class="orbit-tag tag-one"><span>⚡</span> Less prompt baggage</div>
+        <div class="orbit-tag tag-two"><span>🗺️</span> More useful structure</div>
+        <div class="orbit-tag tag-three"><span>🛡️</span> Honest about limits</div>
+        <div class="bot"><div class="bot-face"><div class="eyes"><i></i><i></i></div><div class="smile"></div></div></div>
+      </div>
+    </section>
+
+    <section id="ask" aria-labelledby="chat-heading">
+      <div class="section-heading">
+        <h2 id="chat-heading">A little context goes a long way.</h2>
+        <p>Pick a prompt or type your question</p>
+      </div>
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="chat-title"><span class="mini-bot" aria-hidden="true">✳</span> Sentinel-IR Guide</div>
+          <div class="chat-status"><span class="live-dot" aria-hidden="true"></span> Here to help</div>
+        </div>
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
+          <div class="message">
+            <span class="message-avatar" aria-hidden="true">✳</span>
+            <div class="bubble">Welcome! I can give you the quick tour, point you to the playground, or explain what Sentinel-IR does (and doesn't do). What are you curious about?</div>
+          </div>
+        </div>
+        <div class="quick-prompts" aria-label="Suggested questions">
+          <button class="prompt" type="button">What is Sentinel-IR?</button>
+          <button class="prompt" type="button">How does it work?</button>
+          <button class="prompt" type="button">Show me the playground</button>
+          <button class="prompt" type="button">Is it a security scanner?</button>
+          <button class="prompt" type="button">What languages are supported?</button>
+        </div>
+        <form class="input-row" id="question-form">
+          <label class="sr-only" for="question">Ask the Sentinel-IR Guide a question</label>
+          <input id="question" name="question" type="text" maxlength="240" autocomplete="off" placeholder="Type a question…">
+          <button class="send" type="submit" aria-label="Send question">↑</button>
+        </form>
+        <p class="fine-print">This is a small, pre-written project guide—not a generative AI. It runs in your browser, uses no API, and sends no questions anywhere.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Built with curiosity, tests, and a healthy suspicion of “probably safe”.</span>
+      <span class="footer-note">Made for humans and the agents they build. <a href="https://github.com/jakcmencz/jakcmencz">Meet Jakub ↗</a></span>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const messages = document.querySelector("#messages");
+      const form = document.querySelector("#question-form");
+      const input = document.querySelector("#question");
+      const playground = "https://sentinel-ir-playground-dc30c8.gitlab.io/";
+      const answers = [
+        {
+          match: /\b(what|tell me|explain|about|is|does|do)\b.*\b(sentinel|ir|project|library|tool|map)\b|\b(sentinel-ir|sentinel ir)\b/i,
+          text: "Sentinel-IR turns source code into a compact structural map: things like imports, exports, routes, environment access, and risk signals with source locations. It helps an AI reason about code structure without reading every line."
+        },
+        {
+          match: /\b(how|under the hood|work|works|built|tree.?sitter|parse|parsing)\b/i,
+          text: "It uses Tree-sitter to parse supported source files, then extracts structural facts into a compact representation. It deliberately leaves out most comments, string bodies, and function bodies—so the result is a map, not a copy of the source."
+        },
+        {
+          match: /\b(playground|try|demo|browser|online|live)\b/i,
+          text: `The live playground is the quickest way to try it: <a href="${playground}" target="_blank" rel="noopener noreferrer">open the Sentinel-IR playground ↗</a>.`
+        },
+        {
+          match: /\b(language|languages|support|supported|javascript|typescript|python|rust|tsx)\b/i,
+          text: "The library currently supports JavaScript, TypeScript, TSX, Python, and Rust."
+        },
+        {
+          match: /\b(security|scanner|safe|safety|risk|vulnerabilit|secure)\b/i,
+          text: "Important nuance: Sentinel-IR is not a complete security scanner, and a low risk label is not a safety guarantee. Analysis can be incomplete, and the structural output is intentionally lossy. Keep normal code review and tests in the loop."
+        },
+        {
+          match: /\b(mcp|server|filesystem|folder|local|permission|read.?only)\b/i,
+          text: "Sentinel-IR-MCP is a local, read-only MCP server. It can analyze only the folders you explicitly allow; it applies file and scan limits, and it doesn't edit project files, execute commands, or open network connections."
+        },
+        {
+          match: /\b(install|npm|package|getting started|start|begin|first step)\b/i,
+          text: "Want the easiest first step? Try the browser playground—nothing to install. If you want the npm package, it's here: <a href=\"https://www.npmjs.com/package/sentinel-ir\" target=\"_blank\" rel=\"noopener noreferrer\">sentinel-ir on npm ↗</a>."
+        },
+        {
+          match: /\b(agent|ai|llm|token|prompt)\b/i,
+          text: "The idea is to give an AI a compact, structural view of code rather than the whole file. That can reduce prompt baggage, but it doesn't eliminate prompt injection or replace careful review."
+        },
+        {
+          match: /\b(who|author|jakub|maintainer|built by)\b/i,
+          text: "Jakub is the project maintainer. He sets the direction, writes specs, decides what evidence is acceptable, and approves releases. AI agents help with implementation; tests and CI are part of the deal."
+        }
+      ];
+
+      function addMessage(text, kind) {
+        const row = document.createElement("div");
+        row.className = `message ${kind}`;
+        const avatar = document.createElement("span");
+        avatar.className = "message-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = kind === "user" ? "☺" : "✳";
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        if (kind === "user") bubble.textContent = text;
+        else bubble.innerHTML = text;
+        row.append(avatar, bubble);
+        messages.append(row);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function reply(question) {
+        const answer = answers.find((item) => item.match.test(question));
+        addMessage(answer ? answer.text : "I'm a small guide with a few ready-made answers, so I may have missed that one. Try asking what Sentinel-IR does, how it works, what languages it supports, or whether it's a security scanner.", "assistant");
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question) {
+          input.focus();
+          return;
+        }
+        addMessage(question, "user");
+        input.value = "";
+        reply(question);
+        input.focus();
+      });
+
+      document.querySelector(".quick-prompts").addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        addMessage(button.textContent, "user");
+        reply(button.textContent);
+      });
+    })();
+  </script>
+</body>
+</html>

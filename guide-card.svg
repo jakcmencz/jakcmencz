@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 190" role="img" aria-labelledby="title description">
+  <title id="title">Meet the Sentinel-IR Guide</title>
+  <desc id="description">Click to explore Sentinel-IR with a friendly interactive project guide.</desc>
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161b33"/>
+      <stop offset=".58" stop-color="#28204e"/>
+      <stop offset="1" stop-color="#47245e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#72e5ff"/>
+      <stop offset=".52" stop-color="#c59aff"/>
+      <stop offset="1" stop-color="#ff8bc2"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="1096" height="186" rx="26" fill="url(#card)" stroke="#a78bfa" stroke-opacity=".38" stroke-width="2"/>
+  <circle cx="92" cy="95" r="52" fill="#a78bfa" opacity=".12"/>
+  <circle cx="92" cy="95" r="36" fill="#202443" stroke="url(#glow)" stroke-width="2"/>
+  <path d="M92 48v12m-23 35h46m-37-15v5m28-5v5m-31 16q17 19 34 0" fill="none" stroke="#e9ddff" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="80" cy="83" r="3" fill="#72e5ff"/>
+  <circle cx="104" cy="83" r="3" fill="#ff8bc2"/>
+  <circle cx="125" cy="54" r="4" fill="#ffdb70"/>
+  <circle cx="54" cy="129" r="3" fill="#89f0c2"/>
+  <text x="164" y="77" fill="#f3efff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="700" letter-spacing="3">YOUR FRIENDLY PROJECT GUIDE</text>
+  <text x="164" y="119" fill="url(#glow)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="34" font-weight="800">Meet the Sentinel-IR Guide</text>
+  <text x="164" y="151" fill="#d9d4ee" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18">Ask what it does, explore the playground, and find your first step.</text>
+  <rect x="852" y="70" width="196" height="52" rx="26" fill="#a78bfa"/>
+  <text x="950" y="103" text-anchor="middle" fill="#17132d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="800">ASK THE GUIDE  →</text>
+</svg>

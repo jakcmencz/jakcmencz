@@ -10,6 +10,12 @@
   <sub>New followers, welcome! The animation plays once when the profile loads; GitHub can't detect who just followed.</sub>
 </p>
 
+<p align="center">
+  <a href="https://jakcmencz.github.io/jakcmencz/guide/">
+    <img src="./guide-card.svg" alt="Meet the Sentinel-IR Guide — ask what it does, explore the playground, and get started." width="100%">
+  </a>
+</p>
+
 # Give your AI agent a map, not the whole codebase.
 
 Sentinel-IR turns source code into compact structural facts, so AI agents can understand what code does without being handed every line.
