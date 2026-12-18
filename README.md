@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <img src="./follower-welcome.svg" alt="Ahoj, nový followere! Díky, že jsi tady. Vítej v komunitě!" width="100%">
+  <img src="./follower-welcome.svg" alt="A colorful one-time fireworks welcome for new followers." width="100%">
 </p>
 
 <p align="center">
-  <sub>Noví followeři, vítejte! Tohle je statické uvítání — GitHub profile README neumí zjistit, kdo právě začal sledovat profil.</sub>
+  <sub>New followers, welcome! The animation plays once when the profile loads; GitHub can't detect who just followed.</sub>
 </p>
 
 # Give your AI agent a map, not the whole codebase.
