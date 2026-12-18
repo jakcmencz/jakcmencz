@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <img src="./follower-welcome.svg" alt="Hey, new follower! Thanks for being here. Welcome to the community!" width="100%">
+  <img src="./follower-welcome.svg" alt="A colorful one-time fireworks welcome for new followers." width="100%">
 </p>
 
 <p align="center">
-  <sub>New followers, welcome! This is a static greeting—GitHub profile READMEs can't detect who just followed.</sub>
+  <sub>New followers, welcome! The animation plays once when the profile loads; GitHub can't detect who just followed.</sub>
 </p>
 
 # Give your AI agent a map, not the whole codebase.
