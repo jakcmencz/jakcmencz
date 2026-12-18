@@ -407,30 +407,36 @@
     #egg-art .hatchling { transform-box: fill-box; transform-origin: center bottom; opacity: 0; }
     #egg-art .crack { fill: none; stroke: #fff0b5; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; opacity: 0; transition: opacity .25s ease; }
     #egg-art .crack-glow { fill: none; stroke: #ffe98a; stroke-linecap: round; stroke-width: 11; opacity: 0; filter: blur(5px); transition: opacity .3s ease; }
-    #egg-art[data-stage="1"] .shell-top { transform: translateY(-3px) rotate(-1deg); }
-    #egg-art[data-stage="1"] .hatchling { transform: translateY(40px); opacity: .2; }
-    #egg-art[data-stage="1"] .crack-one,
-    #egg-art[data-stage="1"] .crack-glow-one { opacity: 1; }
-    #egg-art[data-stage="2"] .shell-top { transform: translate(-4px, -15px) rotate(-3deg); }
-    #egg-art[data-stage="2"] .hatchling { transform: translateY(22px); opacity: .45; }
+    #egg-art .egg-decor { transition: opacity .3s ease; }
+    #egg-art .robot-arm { transform-box: view-box; transition: transform .18s ease; }
+    #egg-art .robot-arm-left { transform-origin: 162px 215px; }
+    #egg-art .robot-arm-right { transform-origin: 258px 215px; }
+    #egg-art .robot-mouth-smile { opacity: 0; transition: opacity .16s ease; }
     #egg-art[data-stage="2"] .crack-one,
     #egg-art[data-stage="2"] .crack-two,
     #egg-art[data-stage="2"] .crack-glow-one,
     #egg-art[data-stage="2"] .crack-glow-two { opacity: 1; }
-    #egg-art[data-stage="3"] .shell-top { transform: translate(-9px, -37px) rotate(-7deg); }
-    #egg-art[data-stage="3"] .shell-bottom { transform: translateY(8px) rotate(2deg); }
-    #egg-art[data-stage="3"] .hatchling { transform: translateY(1px); opacity: .78; }
+    #egg-art[data-stage="3"] .shell-top { transform: translate(-8px, -28px) rotate(-7deg); }
+    #egg-art[data-stage="3"] .shell-bottom { transform: translateY(26px) rotate(2deg); }
+    #egg-art[data-stage="3"] .hatchling { transform: translateY(-24px); opacity: 1; }
     #egg-art[data-stage="3"] .crack { opacity: 1; }
     #egg-art[data-stage="3"] .crack-glow { opacity: .8; }
-    #egg-art[data-stage="4"] .shell-top { transform: translate(-19px, -30px) rotate(-12deg); }
-    #egg-art[data-stage="4"] .shell-bottom { transform: translate(8px, 70px) rotate(7deg); }
-    #egg-art[data-stage="4"] .hatchling { transform: translateY(-14px) scale(1.02); opacity: 1; }
-    #egg-art[data-stage="4"] .crack { opacity: 1; }
-    #egg-art[data-stage="4"] .crack-glow { opacity: .7; }
-    #egg-art[data-stage="5"] .shell-top { transform: translate(-76px, -35px) rotate(-24deg); }
-    #egg-art[data-stage="5"] .shell-bottom { transform: translate(95px, 35px) rotate(22deg); }
-    #egg-art[data-stage="5"] .hatchling { transform: translateY(-26px) scale(1.08); opacity: 1; }
+    #egg-art[data-stage="4"] .shell-top { transform: translate(-14px, -12px) rotate(-9deg); }
+    #egg-art[data-stage="4"] .shell-bottom { transform: translate(8px, 100px) rotate(5deg); }
+    #egg-art[data-stage="4"] .hatchling { transform: translateY(-20px); opacity: 1; }
+    #egg-art[data-stage="3"] .crack,
+    #egg-art[data-stage="4"] .crack,
+    #egg-art[data-stage="3"] .crack-glow,
+    #egg-art[data-stage="4"] .crack-glow { opacity: 0; }
+    #egg-art[data-stage="5"] .shell-top,
+    #egg-art[data-stage="5"] .shell-bottom { transform: scale(.84); opacity: 0; }
+    #egg-art[data-stage="5"] .egg-decor,
     #egg-art[data-stage="5"] .crack { opacity: 0; }
+    #egg-art[data-stage="5"] .hatchling { transform: translateY(-8px) scale(1.05); opacity: 1; }
+    .egg-card.is-celebrating #egg-art .robot-arm-left { animation: clap-left .3s ease-in-out 4 alternate; }
+    .egg-card.is-celebrating #egg-art .robot-arm-right { animation: clap-right .3s ease-in-out 4 alternate; }
+    .egg-card.is-celebrating #egg-art .robot-mouth-normal { opacity: 0; }
+    .egg-card.is-celebrating #egg-art .robot-mouth-smile { opacity: 1; }
     .game-confetti { position: absolute; z-index: 1; inset: 5% 8% 12%; pointer-events: none; }
     .game-confetti span { position: absolute; top: 48%; left: 50%; width: 8px; height: 14px; border-radius: 3px; opacity: 0; background: var(--confetti-color); }
     .game-confetti span:nth-child(1) { --confetti-color: var(--cyan); --x: -145px; --y: -85px; --spin: 250deg; --delay: 0ms; }
@@ -450,6 +456,7 @@
     .progress-step.is-done { background: linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow: 0 0 12px rgba(114, 229, 255, .24); }
     .egg-hint { min-height: 34px; margin: 10px 0 0; color: #a9a6c3; font-size: 11px; line-height: 1.55; }
     .egg-reward {
+      width: 100%;
       margin: 10px 0 0;
       padding: 13px 15px;
       border: 1px solid rgba(255, 219, 112, .34);
@@ -457,9 +464,14 @@
       color: #fff4cf;
       background: linear-gradient(110deg, rgba(255, 219, 112, .13), rgba(197, 154, 255, .14), rgba(114, 229, 255, .1));
       box-shadow: 0 0 34px rgba(255, 219, 112, .08);
+      font: inherit;
       text-align: center;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
       animation: reward-arrive .7s cubic-bezier(.16,1,.3,1) both;
     }
+    .egg-reward:hover { transform: translateY(-2px); border-color: rgba(255, 219, 112, .65); box-shadow: 0 8px 36px rgba(255, 219, 112, .16); }
+    .egg-reward:active { transform: translateY(0) scale(.99); }
     .egg-reward strong { display: block; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.35; }
     .egg-reward span { display: block; margin-top: 5px; color: #d8d0eb; font-size: 10px; }
 
@@ -483,6 +495,8 @@
     @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes confetti-burst { 0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(1); } }
     @keyframes reward-arrive { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes clap-left { to { transform: rotate(180deg); } }
+    @keyframes clap-right { to { transform: rotate(-180deg); } }
 
     @media (min-width: 761px) {
       .page { padding-bottom: 12px; }
@@ -643,11 +657,13 @@
                 </radialGradient>
               </defs>
               <ellipse cx="210" cy="275" rx="118" ry="15" fill="#080b1b" opacity=".42"/>
-              <ellipse cx="210" cy="200" rx="150" ry="114" fill="url(#eggLight)"/>
-              <circle cx="78" cy="94" r="4" fill="#72e5ff"/>
-              <circle cx="341" cy="93" r="5" fill="#ff8bc2"/>
-              <path d="m104 69 5-11 5 11 11 5-11 5-5 11-5-11-11-5z" fill="#ffdb70"/>
-              <path d="m310 47 4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="#89f0c2"/>
+              <g class="egg-decor" aria-hidden="true">
+                <ellipse cx="210" cy="200" rx="150" ry="114" fill="url(#eggLight)"/>
+                <circle cx="78" cy="94" r="4" fill="#72e5ff"/>
+                <circle cx="341" cy="93" r="5" fill="#ff8bc2"/>
+                <path d="m104 69 5-11 5 11 11 5-11 5-5 11-5-11-11-5z" fill="#ffdb70"/>
+                <path d="m310 47 4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="#89f0c2"/>
+              </g>
 
               <g class="hatchling">
                 <path d="M169 247c6-17 23-26 41-26s35 9 41 26" fill="#5c63a9" opacity=".55"/>
@@ -657,7 +673,7 @@
                 <circle cx="243" cy="184" r="7" fill="#ff8bc2"/>
                 <path d="M190 222h30m10 0h8" stroke="#6b5b9b" stroke-linecap="round" stroke-width="4" opacity=".78"/>
                 <circle cx="210" cy="241" r="8" fill="#fff0b5"/>
-                <path d="M162 215h-14m124 0h-14" stroke="#e9ddff" stroke-linecap="round" stroke-width="6"/>
+
                 <rect x="176" y="249" width="23" height="22" rx="8" fill="#9ea8ee"/>
                 <rect x="221" y="249" width="23" height="22" rx="8" fill="#d997d8"/>
                 <path d="M210 130v-23" stroke="#e9ddff" stroke-linecap="round" stroke-width="5"/>
@@ -666,7 +682,16 @@
                 <rect x="170" y="145" width="80" height="54" rx="19" fill="#242a4a" stroke="#d8d1ff" stroke-width="3"/>
                 <circle cx="191" cy="169" r="7" fill="#72e5ff"/>
                 <circle cx="229" cy="169" r="7" fill="#72e5ff"/>
-                <path d="M196 184q14 11 28 0" fill="none" stroke="#f3edff" stroke-linecap="round" stroke-width="3"/>
+                <path class="robot-mouth-normal" d="M196 184q14 11 28 0" fill="none" stroke="#f3edff" stroke-linecap="round" stroke-width="3"/>
+                <path class="robot-mouth-smile" d="M188 179q22 24 44 0" fill="none" stroke="#f3edff" stroke-linecap="round" stroke-width="4"/>
+                <g class="robot-arm robot-arm-left">
+                  <path d="M162 215h-40" stroke="#e9ddff" stroke-linecap="round" stroke-width="6"/>
+                  <circle cx="122" cy="215" r="9" fill="#ffacd4" stroke="#f3edff" stroke-width="3"/>
+                </g>
+                <g class="robot-arm robot-arm-right">
+                  <path d="M258 215h40" stroke="#e9ddff" stroke-linecap="round" stroke-width="6"/>
+                  <circle cx="298" cy="215" r="9" fill="#b9f4ff" stroke="#f3edff" stroke-width="3"/>
+                </g>
               </g>
 
               <g class="shell-top">
@@ -709,10 +734,10 @@
             </div>
             <p class="egg-hint" id="egg-hint">Click all five suggested questions above, in any order. Repeats don't count twice.</p>
           </div>
-          <div class="egg-reward" id="egg-reward" aria-live="polite" hidden>
-            <strong>“Look at you — you’re a Sentinel-IR pro now!”</strong>
+          <button class="egg-reward" id="egg-reward" type="button" aria-live="polite" data-i18n-aria="eggRewardLabel" hidden>
+            <strong>Now you're as experienced as Sentinel-IR!</strong>
             <span data-i18n="eggRewardNote">Five questions. One very well-earned hatchling.</span>
-          </div>
+          </button>
         </div>
       </section>
     </div>
@@ -733,6 +758,7 @@
       const eggCount = document.querySelector("#egg-count");
       const eggHint = document.querySelector("#egg-hint");
       const eggReward = document.querySelector("#egg-reward");
+      const eggHeading = document.querySelector("#egg-heading");
       const playgroundUrl = "https://sentinel-ir-playground-dc30c8.gitlab.io/";
       const npmUrl = "https://www.npmjs.com/package/sentinel-ir";
       const mcpUrl = "https://www.npmjs.com/package/sentinel-ir-mcp";
@@ -770,27 +796,28 @@
           fallback: "I'm a small guide with a few ready-made answers, so I may have missed that one. Try asking what Sentinel-IR does, how it works, what languages it supports, or whether it's a security scanner.",
           eggEyebrow: "A tiny challenge",
           eggHeading: "A little something is hatching.",
-          eggIntro: "Explore all five quick questions. Each new topic cracks the egg a little more.",
+          eggIntro: "Explore all five quick questions. Each new topic brings the little robot closer to hatching.",
           eggProgressLabel: "Different questions explored",
           eggHint: "Click all five suggested questions above, in any order. Repeats don't count twice.",
           eggAlmost: "One more new question and the little Sentinel-IR bot is out!",
           eggDone: "You did it! All five topics helped the little bot hatch.",
-          eggRewardNote: "Five questions. One very well-earned hatchling.",
+          eggRewardNote: "Click here to make Sentinel-IR smile and clap!",
+          eggRewardLabel: "Make Sentinel-IR smile and clap",
           eggArtTitle: [
             "A whole, unopened Sentinel-IR egg",
-            "A tiny crack is appearing in the egg",
-            "The Sentinel-IR egg is starting to crack",
-            "The Sentinel-IR robot is peeking out",
-            "The Sentinel-IR robot is almost out",
-            "A fully hatched Sentinel-IR robot"
+            "A whole, unopened Sentinel-IR egg",
+            "The cracked Sentinel-IR egg",
+            "The Sentinel-IR robot is peeking out of a half-open egg",
+            "The full Sentinel-IR robot is emerging from the broken egg",
+            "A standalone Sentinel-IR robot, fully hatched"
           ],
           eggArtDesc: [
             "Answer five different quick questions to hatch the robot.",
-            "One question explored; a tiny crack appears.",
-            "Two questions explored; the egg is cracking.",
-            "Three questions explored; the robot is peeking out.",
-            "Four questions explored; the robot is almost free.",
-            "All five questions explored; the robot has hatched."
+            "One question explored; the egg remains whole and intact.",
+            "Two questions explored; visible cracks appear in the egg.",
+            "Three questions explored; the top half of the robot peeks out.",
+            "Four questions explored; the full robot emerges from the broken shell.",
+            "All five questions explored; only the fully hatched robot remains."
           ],
           promptPlain: "Explain it simply",
           promptHow: "How does it work?",
@@ -845,27 +872,28 @@
           fallback: "Na tuhle otázku nemám připravenou přesnou odpověď. Zkus se zeptat, co Sentinel-IR dělá, jak funguje, jaké jazyky podporuje nebo jestli je to bezpečnostní skener.",
           eggEyebrow: "Malá výzva",
           eggHeading: "Ve vajíčku se něco klubá.",
-          eggIntro: "Prozkoumej všech pět rychlých otázek. S každým novým tématem vajíčko o kousek víc popraská.",
+          eggIntro: "Prozkoumej všech pět rychlých otázek. Každé nové téma přiblíží robota k vylíhnutí.",
           eggProgressLabel: "Různých otázek prozkoumáno",
           eggHint: "Klikni na všech pět navržených otázek výše, v libovolném pořadí. Opakování se nepočítá.",
           eggAlmost: "Ještě jedna nová otázka a malý robot Sentinel-IR bude venku!",
           eggDone: "Dokázal/a jsi to! Všech pět témat pomohlo robotkovi vylíhnout se.",
-          eggRewardNote: "Pět otázek. Jeden zaslouženě vylíhnutý robotek.",
+          eggRewardNote: "Klikni sem a Sentinel-IR se usměje a zatleská!",
+          eggRewardLabel: "Nechat Sentinel-IR usmát se a zatleskat",
           eggArtTitle: [
             "Celé, dosud neotevřené vajíčko Sentinel-IR",
-            "Na vajíčku se objevuje první prasklinka",
-            "Vajíčko Sentinel-IR začíná praskat",
-            "Robot Sentinel-IR vykukuje z vajíčka",
-            "Robot Sentinel-IR už je skoro venku",
-            "Plně vylíhnutý robot Sentinel-IR"
+            "Celé, dosud neotevřené vajíčko Sentinel-IR",
+            "Na vajíčku Sentinel-IR se objevují praskliny",
+            "Robot Sentinel-IR vykukuje z napůl otevřeného vajíčka",
+            "Celý robot Sentinel-IR se dere z rozbité skořápky",
+            "Samostatný, plně vylíhnutý robot Sentinel-IR"
           ],
           eggArtDesc: [
             "Odpověz na pět různých rychlých otázek a vylíhne se robot.",
-            "Prozkoumáno: jedna otázka; objevila se drobná prasklinka.",
-            "Prozkoumány dvě otázky; vajíčko praská.",
-            "Prozkoumány tři otázky; robot vykukuje ven.",
-            "Prozkoumány čtyři otázky; robot už je skoro venku.",
-            "Prozkoumáno všech pět otázek; robot se vylíhl."
+            "Prozkoumána jedna otázka; vajíčko zůstává celé a neporušené.",
+            "Prozkoumány dvě otázky; na vajíčku se objevují viditelné praskliny.",
+            "Prozkoumány tři otázky; horní polovina robota vykukuje ven.",
+            "Prozkoumány čtyři otázky; celý robot se dere z rozbité skořápky.",
+            "Prozkoumáno všech pět otázek; zůstal jen vylíhnutý robot."
           ],
           promptPlain: "Vysvětli mi to jednoduše",
           promptHow: "Jak to funguje?",
@@ -910,6 +938,7 @@
       let locale = navigator.language.toLowerCase().startsWith("cs") ? "cs" : "en";
       let transcript = [{ kind: "assistant", key: "welcome" }];
       const exploredTopics = new Set();
+      let celebrationTimer;
 
       function setInterfaceLanguage() {
         const words = copy[locale];
@@ -1000,6 +1029,7 @@
         eggArt.querySelector("title").textContent = words.eggArtTitle[count];
         eggArt.querySelector("desc").textContent = words.eggArtDesc[count];
         eggCount.textContent = `${count} / 5`;
+        eggHeading.textContent = count === 5 ? "Hatched!" : words.eggHeading;
         eggHint.textContent = count === 4 ? words.eggAlmost : count === 5 ? words.eggDone : words.eggHint;
         eggReward.hidden = count !== 5;
         eggCard.classList.toggle("is-complete", count === 5);
@@ -1012,6 +1042,20 @@
           button.setAttribute("aria-pressed", String(explored));
         });
       }
+
+      function celebrate() {
+        window.clearTimeout(celebrationTimer);
+        eggCard.classList.remove("is-celebrating");
+        void eggArt.getBoundingClientRect();
+        eggCard.classList.add("is-celebrating");
+        celebrationTimer = window.setTimeout(() => {
+          eggCard.classList.remove("is-celebrating");
+        }, 1400);
+      }
+
+      eggReward.addEventListener("click", () => {
+        if (exploredTopics.size === 5) celebrate();
+      });
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
