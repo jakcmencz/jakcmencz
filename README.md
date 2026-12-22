@@ -2,6 +2,24 @@
   <img src="./sentinel-ir-banner.png" alt="Sentinel-IR - Give your AI agent a map, not the whole codebase" width="100%">
 </p>
 
+## ⭐ One Star. One Repository. One Security Challenge.
+
+In exchange for a ⭐ on both [sentinel-ir](https://github.com/jakcmencz/sentinel-ir) and [sentinel-ir-mcp](https://github.com/jakcmencz/sentinel-ir-mcp), I’ll use an AI agent to review one repository of your choice and look for one potentially critical security or design gap.
+
+### How does it work?
+
+Open an Issue in either repository and include just the name of the repository you’d like me to review. I’ll investigate it and, if I find a meaningful gap, document it in an Issue with the relevant evidence and an explanation.
+
+The AI agent used for this work has model training disabled. Your repository content is not used to train other models.
+
+**One important boundary:** this is an independent, AI-assisted review, not a guarantee of finding a vulnerability or a substitute for testing. You will need to reproduce and verify any findings and run the relevant tests on your side.
+
+No payment. No sales pitch. Just a little contribution to making software safer.
+
+**Good ideas are worth sharing. And sometimes, the best help is free.**
+
+---
+
 <p align="center">
   <img src="./follower-welcome.svg" alt="A colorful one-time fireworks welcome for new followers." width="100%">
 </p>
