@@ -8,7 +8,7 @@ In exchange for a ⭐ on both [sentinel-ir](https://github.com/jakcmencz/sentine
 
 ### How does it work?
 
-Open an Issue in either repository and include just the name of the repository you’d like me to review. I’ll investigate it and, if I find a meaningful gap, document it in an Issue with the relevant evidence and an explanation.
+Open an [Issue in the review-request repository](https://github.com/jakcmencz/jakcmencz/issues/new) and include just the name of the repository you’d like me to review. I’ll investigate it and, if I find a meaningful gap, document it in an Issue with the relevant evidence and an explanation.
 
 The AI agent used for this work has model training disabled. Your repository content is not used to train other models.
 
