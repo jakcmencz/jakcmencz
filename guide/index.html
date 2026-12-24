@@ -833,7 +833,7 @@
             playground: "The quickest way to see what it does is to try the live playground. No installation needed.",
             languages: "The library currently supports JavaScript, TypeScript, TSX, Python, and Rust.",
             security: "No—Sentinel-IR is not a complete security scanner. A low risk label is not a safety guarantee, and analysis can be incomplete. Use it as extra context, not a replacement for security review and tests.",
-            mcp: "Sentinel-IR-MCP is a local, read-only helper for compatible AI clients. It can inspect only folders you explicitly allow; it doesn't edit files, run commands, or open network connections.",
+            mcp: "Sentinel-IR-MCP is a local, read-only helper for compatible AI clients. It reads only folders you explicitly allow; its analysis tools do not modify project files, execute code, or open network connections. If enabled, optional audit logging writes local tool-call metadata outside the project, never source code.",
             install: "The easiest first step is the browser playground—nothing to install. If you'd like to build with the library, find the npm package here.",
             ai: "The idea is to give an AI a compact structural view of code instead of the whole file. This can reduce prompt baggage, but it doesn't eliminate prompt injection or replace careful review.",
             maintainer: "Jakub is the project maintainer. He sets the direction, writes the specs, decides what counts as good evidence, and approves releases. AI agents help with implementation; tests and CI are part of the process."
