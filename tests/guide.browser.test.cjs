@@ -205,3 +205,132 @@ test("guide labels its interactive groups and opens project links safely", async
     await browser.close();
   }
 });
+
+async function touchSwipe(cdp, from, to, steps = 6) {
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ id: 1, x: from.x, y: from.y }]
+  });
+  for (let step = 1; step <= steps; step += 1) {
+    const progress = step / steps;
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{
+        id: 1,
+        x: from.x + (to.x - from.x) * progress,
+        y: from.y + (to.y - from.y) * progress
+      }]
+    });
+  }
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: []
+  });
+}
+
+test("desktop mouse wheel scrolls the page and the chat independently", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 1280, 760);
+    try {
+      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      assert.ok(pageHeight > 760, "the page should have vertical content to scroll");
+
+      await page.mouse.move(5, 600);
+      await page.mouse.wheel(0, 420);
+      await page.waitForTimeout(120);
+      assert.ok(await page.evaluate(() => window.scrollY) > 0,
+        "mouse wheel should move the document");
+
+      const messages = page.locator("#messages");
+      await page.locator('.prompt[data-intent="plain"]').click();
+      await page.locator('.prompt[data-intent="how"]').click();
+      await page.locator('.prompt[data-intent="playground"]').click();
+      await page.locator('.prompt[data-intent="security"]').click();
+      await page.locator('.prompt[data-intent="languages"]').click();
+      const scrollable = await messages.evaluate((element) => ({
+        top: element.scrollTop,
+        height: element.scrollHeight,
+        client: element.clientHeight
+      }));
+      assert.ok(scrollable.height > scrollable.client,
+        "the conversation should overflow its bounded message pane");
+
+      const box = await messages.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, -180);
+      await page.waitForTimeout(120);
+      assert.ok(await messages.evaluate((element) => element.scrollTop) <
+        scrollable.top,
+        "mouse wheel should scroll the conversation independently");
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("touch swipe scrolls the document and the chat in a mobile viewport", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, isTouchViewport } = await createPage(browser, 390, 760);
+    const cdp = await context.newCDPSession(page);
+    try {
+      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      assert.ok(pageHeight > 760, "the mobile page should have vertical content to scroll");
+
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await touchSwipe(cdp, { x: 8, y: 680 }, { x: 8, y: 340 });
+      await page.waitForTimeout(180);
+      assert.ok(await page.evaluate(() => window.scrollY) > 0,
+        "a finger swipe should move the mobile document");
+
+      const messages = page.locator("#messages");
+      const prompts = page.locator(".quick-prompts .prompt");
+      for (let index = 0; index < 5; index += 1) {
+        await activate(prompts.nth(index), isTouchViewport);
+      }
+      await messages.scrollIntoViewIfNeeded();
+      await messages.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      const before = await messages.evaluate((element) => element.scrollTop);
+      assert.ok(before > 0, "the conversation should have an internal scroll range");
+
+      const box = await messages.boundingBox();
+      await touchSwipe(
+        cdp,
+        { x: box.x + box.width / 2, y: box.y + box.height * 0.35 },
+        { x: box.x + box.width / 2, y: box.y + box.height * 0.75 }
+      );
+      await page.waitForTimeout(180);
+      const after = await messages.evaluate((element) => element.scrollTop);
+      assert.ok(after < before,
+        "a finger swipe should scroll the conversation without replacing the page");
+    } finally {
+      await cdp.detach();
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("MCP guide wording explains the opt-in audit log accurately", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 1280);
+    try {
+      await page.locator('.prompt[data-intent="mcp"]').click();
+      const answer = await page.locator("#messages").textContent();
+      assert.match(answer, /do not modify project files/i);
+      assert.match(answer, /optional audit logging/i);
+      assert.match(answer, /never source code/i);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
