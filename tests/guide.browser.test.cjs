@@ -128,6 +128,7 @@ test("five distinct prompts crack the whole egg, then reveal the robot in stages
 
         await activate(prompts.nth(1), isTouchViewport);
         assert.equal(await egg.getAttribute("data-stage"), "2");
+        await page.waitForTimeout(300);
         const cracked = await art.evaluate((svg) => ({
           wholeOpacity: getComputedStyle(svg.querySelector(".egg-whole")).opacity,
           robotOpacity: getComputedStyle(svg.querySelector(".hatchling")).opacity,
