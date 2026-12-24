@@ -38,7 +38,13 @@ test("guide stays inside common desktop and mobile viewport widths", async () =>
         const layout = await page.evaluate(() => {
           const bounds = (selector) => {
             const rect = document.querySelector(selector).getBoundingClientRect();
-            return { left: rect.left, right: rect.right, width: rect.width };
+            return {
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+              width: rect.width
+            };
           };
           return {
             viewport: window.innerWidth,
@@ -121,6 +127,9 @@ test("five distinct prompts hatch the robot in front of the shell and trigger a 
         assert.ok(
           svgOrder.indexOf("shell-bottom") < svgOrder.indexOf("hatchling"),
           "the hatchling must render in front of both shell halves"
+        );
+        await page.waitForFunction(() =>
+          Number(getComputedStyle(document.querySelector("#egg-art .hatchling")).opacity) > 0.99
         );
         const hatchlingOpacity = await art.locator(".hatchling").evaluate(
           (element) => getComputedStyle(element).opacity
