@@ -396,7 +396,16 @@
     }
     #egg-art .shell-top { transform-origin: center bottom; }
     #egg-art .shell-bottom { transform-origin: center top; }
-    #egg-art .hatchling { transform-origin: center bottom; opacity: 0; }
+    #egg-art .egg-whole { opacity: 1; transition: opacity .22s ease; }
+    #egg-art .hatchling {
+      transform: translateY(88px) scale(.64);
+      transform-origin: center bottom;
+      opacity: 0;
+      transition:
+        transform .72s cubic-bezier(.2,.8,.2,1) .18s,
+        opacity .28s ease .42s,
+        filter .45s ease .18s;
+    }
     #egg-art .crack { fill: none; stroke: #fff0b5; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; opacity: 0; transition: opacity .25s ease; }
     #egg-art .crack-glow { fill: none; stroke: #ffe98a; stroke-linecap: round; stroke-width: 11; opacity: 0; filter: blur(5px); transition: opacity .3s ease; }
     #egg-art .egg-decor { transition: opacity .3s ease; }
@@ -410,17 +419,20 @@
     #egg-art[data-stage="2"] .crack-two,
     #egg-art[data-stage="2"] .crack-glow-one,
     #egg-art[data-stage="2"] .crack-glow-two { opacity: 1; }
+    #egg-art[data-stage="3"] .egg-whole,
+    #egg-art[data-stage="4"] .egg-whole,
+    #egg-art[data-stage="5"] .egg-whole { opacity: 0; }
     #egg-art[data-stage="3"] .shell-top { transform: translate(-12px, -44px) rotate(-12deg); }
     #egg-art[data-stage="3"] .shell-bottom { transform: translate(10px, 33px) rotate(5deg); }
     #egg-art[data-stage="3"] .hatchling {
-      transform: translateY(12px) scale(.74);
-      opacity: 1;
+      transform: translateY(36px) scale(.74);
+      opacity: .82;
       filter: drop-shadow(0 5px 12px rgba(114, 229, 255, .16));
     }
     #egg-art[data-stage="4"] .shell-top { transform: translate(-20px, -72px) rotate(-22deg); }
     #egg-art[data-stage="4"] .shell-bottom { transform: translate(14px, 112px) rotate(11deg); }
     #egg-art[data-stage="4"] .hatchling {
-      transform: translateY(-8px) scale(.92);
+      transform: translateY(0) scale(.94);
       opacity: 1;
       filter: drop-shadow(0 7px 16px rgba(114, 229, 255, .22));
     }
@@ -437,7 +449,8 @@
       opacity: 0;
     }
     #egg-art[data-stage="5"] .egg-decor,
-    #egg-art[data-stage="5"] .crack { opacity: 0; }
+    #egg-art[data-stage="5"] .crack,
+    #egg-art[data-stage="5"] .crack-glow { opacity: 0; }
     #egg-art[data-stage="5"] .hatchling {
       transform: translateY(-10px) scale(1.06);
       opacity: 1;
@@ -709,16 +722,6 @@
                 <path d="m310 47 4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="#89f0c2"/>
               </g>
 
-              <g class="shell-top">
-                <path d="M210 23C274 23 319 78 323 145l-20 12-20-11-20 13-20-12-22 13-19-12-21 13-20-12-21 12-21-14-20 11C123 88 151 24 210 23Z" fill="url(#eggShell)" stroke="#fff4d5" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M157 66c14-19 31-27 53-27" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".55"/>
-                <path d="M146 95c8-13 13-19 22-25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".55"/>
-              </g>
-              <g class="shell-bottom">
-                <path d="m119 145 21 13 20-12 21 14 21-13 19 12 22-13 20 12 20-13 20 11 20-12c-5 70-47 120-113 122-67-2-109-50-111-121Z" fill="url(#eggShade)" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M142 202c14 33 37 52 68 55" fill="none" stroke="#f1e8ff" stroke-linecap="round" stroke-width="5" opacity=".34"/>
-              </g>
-
               <g class="hatchling">
                 <path d="M169 247c6-17 23-26 41-26s35 9 41 26" fill="#5c63a9" opacity=".55"/>
                 <path d="M163 199q0-12 12-12h70q12 0 12 12v54q0 12-12 12h-70q-12 0-12-12z" fill="url(#robotBody)" stroke="#eeeaff" stroke-width="3"/>
@@ -746,6 +749,22 @@
                   <path d="M258 215h40" stroke="#e9ddff" stroke-linecap="round" stroke-width="6"/>
                   <circle cx="298" cy="215" r="9" fill="#b9f4ff" stroke="#f3edff" stroke-width="3"/>
                 </g>
+              </g>
+
+              <g class="shell-top">
+                <path d="M210 22C275 22 323 78 327 148L306 160 286 148 266 161 246 148 226 161 206 148 186 161 166 148 146 161 126 148 106 160 93 148C97 78 145 22 210 22Z" fill="url(#eggShell)" stroke="#fff4d5" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M157 66c14-19 31-27 53-27" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".55"/>
+                <path d="M146 95c8-13 13-19 22-25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+              </g>
+              <g class="shell-bottom">
+                <path d="M93 148L106 160 126 148 146 161 166 148 186 161 206 148 226 161 246 148 266 161 286 148 306 160 327 148C332 218 281 274 210 279 139 274 88 218 93 148Z" fill="url(#eggShade)" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M142 202c14 33 37 52 68 55" fill="none" stroke="#f1e8ff" stroke-linecap="round" stroke-width="5" opacity=".34"/>
+              </g>
+              <g class="egg-whole" aria-hidden="true">
+                <path d="M210 22C275 22 323 78 327 148C332 218 281 274 210 279 139 274 88 218 93 148 97 78 145 22 210 22Z" fill="url(#eggShell)" stroke="#fff4d5" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M157 66c14-19 31-27 53-27" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".55"/>
+                <path d="M146 95c8-13 13-19 22-25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+                <path d="M142 202c14 33 37 52 68 55" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5" opacity=".22"/>
               </g>
 
               <g aria-hidden="true">
@@ -843,20 +862,20 @@
           eggRewardNote: "Tap to launch another confetti burst and make the robot clap again.",
           eggRewardLabel: "Celebrate with the Sentinel-IR robot again",
           eggArtTitle: [
-            "A whole, unopened Sentinel-IR egg",
-            "A whole, unopened Sentinel-IR egg",
-            "The cracked Sentinel-IR egg",
-            "The Sentinel-IR robot is peeking out of a half-open egg",
-            "The full Sentinel-IR robot is emerging from the broken egg",
-            "A standalone Sentinel-IR robot, fully hatched"
+            "A complete, rounded, unopened Sentinel-IR egg",
+            "A complete, unopened Sentinel-IR egg",
+            "The whole Sentinel-IR egg with cracks in its shell",
+            "The Sentinel-IR robot is just starting to peek through the opening",
+            "The Sentinel-IR robot is emerging from the broken egg",
+            "A fully hatched Sentinel-IR robot"
           ],
           eggArtDesc: [
-            "Answer five different quick questions to hatch the robot.",
-            "One question explored; the egg remains whole and intact.",
-            "Two questions explored; visible cracks appear in the egg.",
-            "Three questions explored; the top half of the robot peeks out.",
-            "Four questions explored; the full robot emerges from the broken shell.",
-            "All five questions explored; only the fully hatched robot remains."
+            "A single, closed, rounded shell fully hides the robot.",
+            "One question explored; the complete shell wobbles but stays closed.",
+            "Two questions explored; cracks appear, but the robot is still hidden.",
+            "Three questions explored; the top shell opens and the robot begins to peek out.",
+            "Four questions explored; the robot rises clear of most of the shell.",
+            "All five questions explored; the robot is fully hatched."
           ],
           promptPlain: "Explain it simply",
           promptHow: "How does it work?",
