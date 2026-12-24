@@ -1,0 +1,185 @@
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { test } = require("node:test");
+const { chromium } = require("playwright");
+
+const guideUrl = pathToFileURL(
+  path.resolve(__dirname, "..", "guide", "index.html")
+).href;
+
+async function createPage(browser, width, height = 760, javaScriptEnabled = true) {
+  const isTouchViewport = width <= 760;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    isMobile: isTouchViewport,
+    hasTouch: isTouchViewport,
+    javaScriptEnabled
+  });
+  const page = await context.newPage();
+  await page.goto(guideUrl);
+  return { context, page, isTouchViewport };
+}
+
+async function activate(locator, isTouchViewport) {
+  if (isTouchViewport) {
+    await locator.tap();
+  } else {
+    await locator.click();
+  }
+}
+
+test("guide stays inside common desktop and mobile viewport widths", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [320, 360, 390, 500, 501, 760, 761, 1024, 1440]) {
+      const { context, page } = await createPage(browser, width);
+      try {
+        const layout = await page.evaluate(() => {
+          const bounds = (selector) => {
+            const rect = document.querySelector(selector).getBoundingClientRect();
+            return { left: rect.left, right: rect.right, width: rect.width };
+          };
+          return {
+            viewport: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            experienceColumns: getComputedStyle(
+              document.querySelector(".experience-grid")
+            ).gridTemplateColumns.split(" ").length,
+            chat: bounds(".chat-card"),
+            egg: bounds(".egg-card")
+          };
+        });
+
+        assert.ok(
+          layout.documentWidth <= layout.viewport + 1,
+          `horizontal page overflow at ${width}px: ${JSON.stringify(layout)}`
+        );
+        for (const [name, rect] of Object.entries({
+          chat: layout.chat,
+          egg: layout.egg
+        })) {
+          assert.ok(rect.left >= -1, `${name} starts off-screen at ${width}px`);
+          assert.ok(
+            rect.right <= width + 1,
+            `${name} extends past the viewport at ${width}px`
+          );
+        }
+        assert.equal(
+          layout.experienceColumns,
+          width <= 760 ? 1 : 2,
+          `unexpected content columns at ${width}px`
+        );
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("five distinct prompts hatch the robot, and repeats do not count twice", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [390, 1280]) {
+      const { context, page, isTouchViewport } = await createPage(browser, width);
+      try {
+        const prompts = page.locator(".quick-prompts .prompt");
+        const count = page.locator("#egg-count");
+        const reward = page.locator("#egg-reward");
+        const egg = page.locator("#egg-card");
+
+        await activate(prompts.nth(0), isTouchViewport);
+        assert.equal(await count.textContent(), "1 / 5");
+        await activate(prompts.nth(0), isTouchViewport);
+        assert.equal(await count.textContent(), "1 / 5");
+        assert.equal(await reward.isHidden(), true);
+
+        for (const index of [1, 2, 3, 4]) {
+          await activate(prompts.nth(index), isTouchViewport);
+        }
+
+        assert.equal(await count.textContent(), "5 / 5");
+        assert.equal(await reward.isVisible(), true);
+        assert.match(await page.locator("#egg-heading").textContent(), /Hatched!/);
+        assert.equal(await prompts.nth(4).getAttribute("aria-pressed"), "true");
+
+        await activate(reward, isTouchViewport);
+        assert.match(await egg.getAttribute("class"), /is-celebrating/);
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("typed questions work, user text is not interpreted as HTML, and the log appends", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 1280);
+    try {
+      const messages = page.locator("#messages");
+      const firstMessage = await messages.locator(".message").first().elementHandle();
+      const input = page.locator("#question");
+
+      await input.fill("Is Sentinel-IR a security scanner?");
+      await input.press("Enter");
+      assert.equal(await messages.locator(".message").count(), 3);
+      assert.match(await messages.textContent(), /not a complete security scanner/i);
+      assert.equal(await firstMessage.evaluate((element) => element.isConnected), true);
+
+      const payload = '<img src=x onerror="window.__guideXss=1">';
+      await input.fill(payload);
+      await input.press("Enter");
+      assert.equal(await messages.locator("img").count(), 0);
+      assert.match(await messages.textContent(), /onerror=/);
+      assert.equal(await page.evaluate(() => window.__guideXss || 0), 0);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("chat can be cleared without breaking the hatching progress", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, isTouchViewport } = await createPage(browser, 390);
+    try {
+      await activate(page.locator('.prompt[data-intent="plain"]'), isTouchViewport);
+      assert.equal(await page.locator("#egg-count").textContent(), "1 / 5");
+
+      await activate(page.locator("#reset-chat"), isTouchViewport);
+      assert.equal(await page.locator("#messages .message").count(), 1);
+      assert.equal(await page.locator("#egg-count").textContent(), "1 / 5");
+      assert.match(await page.locator("#messages").textContent(), /Welcome!/);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("visitors without JavaScript receive a clear explanation", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 390, 760, false);
+    try {
+      const notice = page.locator("noscript .noscript-notice");
+      assert.equal(await notice.isVisible(), true);
+      assert.match(await notice.textContent(), /JavaScript is disabled/i);
+      assert.equal(await page.locator("#question-form").count(), 1);
+      assert.equal(await page.locator(".button-secondary").getAttribute("href"),
+        "https://sentinel-ir-playground-dc30c8.gitlab.io/");
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
