@@ -185,8 +185,9 @@ test("five distinct prompts crack the whole egg, then reveal the robot in stages
           Array.from(svg.children).map((child) => child.getAttribute("class"))
         );
         assert.ok(
-          svgOrder.indexOf("shell-bottom") < svgOrder.indexOf("hatchling"),
-          "the hatchling must render in front of both shell halves"
+          svgOrder.indexOf("hatchling") < svgOrder.indexOf("shell-top") &&
+          svgOrder.indexOf("hatchling") < svgOrder.indexOf("shell-bottom"),
+          "the hatchling must stay behind both shell halves"
         );
         await page.waitForFunction(() =>
           Number(getComputedStyle(document.querySelector("#egg-art .hatchling")).opacity) > 0.99
