@@ -38,7 +38,13 @@ test("guide stays inside common desktop and mobile viewport widths", async () =>
         const layout = await page.evaluate(() => {
           const bounds = (selector) => {
             const rect = document.querySelector(selector).getBoundingClientRect();
-            return { left: rect.left, right: rect.right, width: rect.width };
+            return {
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+              width: rect.width
+            };
           };
           return {
             viewport: window.innerWidth,
@@ -67,8 +73,12 @@ test("guide stays inside common desktop and mobile viewport widths", async () =>
         }
         assert.equal(
           layout.experienceColumns,
-          width <= 760 ? 1 : 2,
-          `unexpected content columns at ${width}px`
+          1,
+          `chat and hatchling should stay vertically stacked at ${width}px`
+        );
+        assert.ok(
+          layout.chat.bottom <= layout.egg.top + 1,
+          `hatchling should appear below the chat at ${width}px: ${JSON.stringify(layout)}`
         );
       } finally {
         await context.close();
@@ -79,7 +89,7 @@ test("guide stays inside common desktop and mobile viewport widths", async () =>
   }
 });
 
-test("five distinct prompts hatch the robot, and repeats do not count twice", async () => {
+test("five distinct prompts hatch the robot in front of the shell and trigger a full celebration", async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const width of [390, 1280]) {
@@ -89,24 +99,51 @@ test("five distinct prompts hatch the robot, and repeats do not count twice", as
         const count = page.locator("#egg-count");
         const reward = page.locator("#egg-reward");
         const egg = page.locator("#egg-card");
+        const art = page.locator("#egg-art");
 
         await activate(prompts.nth(0), isTouchViewport);
         assert.equal(await count.textContent(), "1 / 5");
+        assert.equal(await egg.getAttribute("data-stage"), "1");
         await activate(prompts.nth(0), isTouchViewport);
         assert.equal(await count.textContent(), "1 / 5");
         assert.equal(await reward.isHidden(), true);
 
         for (const index of [1, 2, 3, 4]) {
           await activate(prompts.nth(index), isTouchViewport);
+          assert.equal(await egg.getAttribute("data-stage"), String(index + 1));
         }
 
         assert.equal(await count.textContent(), "5 / 5");
         assert.equal(await reward.isVisible(), true);
         assert.match(await page.locator("#egg-heading").textContent(), /Hatched!/);
         assert.equal(await prompts.nth(4).getAttribute("aria-pressed"), "true");
+        assert.match(await egg.getAttribute("class"), /is-complete/);
+        assert.match(await egg.getAttribute("class"), /is-celebrating/);
+        assert.equal(await page.locator("#game-confetti span").count(), 36);
+
+        const svgOrder = await art.evaluate((svg) =>
+          Array.from(svg.children).map((child) => child.getAttribute("class"))
+        );
+        assert.ok(
+          svgOrder.indexOf("shell-bottom") < svgOrder.indexOf("hatchling"),
+          "the hatchling must render in front of both shell halves"
+        );
+        await page.waitForFunction(() =>
+          Number(getComputedStyle(document.querySelector("#egg-art .hatchling")).opacity) > 0.99
+        );
+        const hatchlingOpacity = await art.locator(".hatchling").evaluate(
+          (element) => getComputedStyle(element).opacity
+        );
+        assert.ok(Number(hatchlingOpacity) > 0.99,
+          `hatchling should be fully visible after its transition: ${hatchlingOpacity}`);
+        assert.match(
+          await reward.getAttribute("aria-label"),
+          /Celebrate with the Sentinel-IR robot again/i
+        );
 
         await activate(reward, isTouchViewport);
         assert.match(await egg.getAttribute("class"), /is-celebrating/);
+        assert.equal(await page.locator("#game-confetti span").count(), 36);
       } finally {
         await context.close();
       }
@@ -328,6 +365,33 @@ test("MCP guide wording explains the opt-in audit log accurately", async () => {
       assert.match(answer, /do not modify project files/i);
       assert.match(answer, /optional audit logging/i);
       assert.match(answer, /never source code/i);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test("hatch celebration respects the reduced-motion preference", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 1280);
+    try {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const prompt of await page.locator(".quick-prompts .prompt").all()) {
+        await prompt.click();
+      }
+
+      const durations = await page.evaluate(() => ({
+        confetti: getComputedStyle(document.querySelector("#game-confetti span")).animationDuration,
+        arms: getComputedStyle(document.querySelector("#egg-art .robot-arm-left")).animationDuration
+      }));
+      assert.ok(parseFloat(durations.confetti) <= 0.01,
+        `confetti should respect reduced motion: ${JSON.stringify(durations)}`);
+      assert.ok(parseFloat(durations.arms) <= 0.01,
+        `robot clapping should respect reduced motion: ${JSON.stringify(durations)}`);
     } finally {
       await context.close();
     }
