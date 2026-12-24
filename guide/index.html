@@ -223,9 +223,11 @@
 
     .experience-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+      width: min(100%, 900px);
+      grid-template-columns: minmax(0, 1fr);
       align-items: stretch;
-      gap: 18px;
+      gap: 24px;
+      margin-inline: auto;
     }
     .experience-grid > section { min-width: 0; }
     .section-heading { gap: 16px; margin: 5px 0 16px; }
@@ -365,7 +367,7 @@
     .egg-card {
       position: relative;
       display: flex;
-      min-height: 100%;
+      min-height: 0;
       flex-direction: column;
       overflow: hidden;
       padding: 24px 23px 20px;
@@ -386,14 +388,15 @@
     }
     .egg-card h2 { margin: 0; font-size: clamp(20px, 2.2vw, 27px); letter-spacing: -.04em; }
     .egg-intro { max-width: 390px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
-    .egg-scene { position: relative; width: min(100%, 430px); margin: 5px auto 0; isolation: isolate; }
-    #egg-art { display: block; width: 100%; height: auto; overflow: visible; }
+    .egg-scene { position: relative; width: min(100%, 430px); margin: 8px auto 0; isolation: isolate; }
+    #egg-art { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; }
     #egg-art .shell-top, #egg-art .shell-bottom, #egg-art .hatchling {
-      transition: transform .72s cubic-bezier(.2,.8,.2,1), opacity .45s ease;
+      transform-box: fill-box;
+      transition: transform .72s cubic-bezier(.2,.8,.2,1), opacity .45s ease, filter .45s ease;
     }
-    #egg-art .shell-top { transform-box: fill-box; transform-origin: center bottom; }
-    #egg-art .shell-bottom { transform-box: fill-box; transform-origin: center top; }
-    #egg-art .hatchling { transform-box: fill-box; transform-origin: center bottom; opacity: 0; }
+    #egg-art .shell-top { transform-origin: center bottom; }
+    #egg-art .shell-bottom { transform-origin: center top; }
+    #egg-art .hatchling { transform-origin: center bottom; opacity: 0; }
     #egg-art .crack { fill: none; stroke: #fff0b5; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; opacity: 0; transition: opacity .25s ease; }
     #egg-art .crack-glow { fill: none; stroke: #ffe98a; stroke-linecap: round; stroke-width: 11; opacity: 0; filter: blur(5px); transition: opacity .3s ease; }
     #egg-art .egg-decor { transition: opacity .3s ease; }
@@ -401,42 +404,65 @@
     #egg-art .robot-arm-left { transform-origin: 162px 215px; }
     #egg-art .robot-arm-right { transform-origin: 258px 215px; }
     #egg-art .robot-mouth-smile { opacity: 0; transition: opacity .16s ease; }
+    #egg-art[data-stage="1"],
+    #egg-art[data-stage="2"] { animation: egg-wobble .58s ease-in-out 1; }
     #egg-art[data-stage="2"] .crack-one,
     #egg-art[data-stage="2"] .crack-two,
     #egg-art[data-stage="2"] .crack-glow-one,
     #egg-art[data-stage="2"] .crack-glow-two { opacity: 1; }
-    #egg-art[data-stage="3"] .shell-top { transform: translate(-8px, -28px) rotate(-7deg); }
-    #egg-art[data-stage="3"] .shell-bottom { transform: translateY(26px) rotate(2deg); }
-    #egg-art[data-stage="3"] .hatchling { transform: translateY(-24px); opacity: 1; }
-    #egg-art[data-stage="3"] .crack { opacity: 1; }
-    #egg-art[data-stage="3"] .crack-glow { opacity: .8; }
-    #egg-art[data-stage="4"] .shell-top { transform: translate(-14px, -12px) rotate(-9deg); }
-    #egg-art[data-stage="4"] .shell-bottom { transform: translate(8px, 100px) rotate(5deg); }
-    #egg-art[data-stage="4"] .hatchling { transform: translateY(-20px); opacity: 1; }
+    #egg-art[data-stage="3"] .shell-top { transform: translate(-12px, -44px) rotate(-12deg); }
+    #egg-art[data-stage="3"] .shell-bottom { transform: translate(10px, 33px) rotate(5deg); }
+    #egg-art[data-stage="3"] .hatchling {
+      transform: translateY(12px) scale(.74);
+      opacity: 1;
+      filter: drop-shadow(0 5px 12px rgba(114, 229, 255, .16));
+    }
+    #egg-art[data-stage="4"] .shell-top { transform: translate(-20px, -72px) rotate(-22deg); }
+    #egg-art[data-stage="4"] .shell-bottom { transform: translate(14px, 112px) rotate(11deg); }
+    #egg-art[data-stage="4"] .hatchling {
+      transform: translateY(-8px) scale(.92);
+      opacity: 1;
+      filter: drop-shadow(0 7px 16px rgba(114, 229, 255, .22));
+    }
     #egg-art[data-stage="3"] .crack,
     #egg-art[data-stage="4"] .crack,
     #egg-art[data-stage="3"] .crack-glow,
     #egg-art[data-stage="4"] .crack-glow { opacity: 0; }
-    #egg-art[data-stage="5"] .shell-top,
-    #egg-art[data-stage="5"] .shell-bottom { transform: scale(.84); opacity: 0; }
+    #egg-art[data-stage="5"] .shell-top {
+      transform: translate(-70px, -92px) rotate(-34deg) scale(.72);
+      opacity: 0;
+    }
+    #egg-art[data-stage="5"] .shell-bottom {
+      transform: translate(78px, 130px) rotate(24deg) scale(.72);
+      opacity: 0;
+    }
     #egg-art[data-stage="5"] .egg-decor,
     #egg-art[data-stage="5"] .crack { opacity: 0; }
-    #egg-art[data-stage="5"] .hatchling { transform: translateY(-8px) scale(1.05); opacity: 1; }
-    .egg-card.is-celebrating #egg-art .robot-arm-left { animation: clap-left .3s ease-in-out 4 alternate; }
-    .egg-card.is-celebrating #egg-art .robot-arm-right { animation: clap-right .3s ease-in-out 4 alternate; }
+    #egg-art[data-stage="5"] .hatchling {
+      transform: translateY(-10px) scale(1.06);
+      opacity: 1;
+      filter: drop-shadow(0 8px 22px rgba(114, 229, 255, .34));
+    }
+    .egg-card.is-celebrating #egg-art .robot-arm-left { animation: clap-left .22s ease-in-out 6 alternate; }
+    .egg-card.is-celebrating #egg-art .robot-arm-right { animation: clap-right .22s ease-in-out 6 alternate; }
+    .egg-card.is-celebrating #egg-art .hatchling { animation: hatchling-cheer .72s cubic-bezier(.2,.8,.2,1) 2; }
     .egg-card.is-celebrating #egg-art .robot-mouth-normal { opacity: 0; }
     .egg-card.is-celebrating #egg-art .robot-mouth-smile { opacity: 1; }
-    .game-confetti { position: absolute; z-index: 1; inset: 5% 8% 12%; pointer-events: none; }
-    .game-confetti span { position: absolute; top: 48%; left: 50%; width: 8px; height: 14px; border-radius: 3px; opacity: 0; background: var(--confetti-color); }
-    .game-confetti span:nth-child(1) { --confetti-color: var(--cyan); --x: -145px; --y: -85px; --spin: 250deg; --delay: 0ms; }
-    .game-confetti span:nth-child(2) { --confetti-color: var(--pink); --x: 134px; --y: -96px; --spin: -210deg; --delay: 70ms; }
-    .game-confetti span:nth-child(3) { --confetti-color: var(--gold); --x: -172px; --y: 20px; --spin: 320deg; --delay: 110ms; }
-    .game-confetti span:nth-child(4) { --confetti-color: var(--green); --x: 166px; --y: 5px; --spin: -280deg; --delay: 150ms; }
-    .game-confetti span:nth-child(5) { --confetti-color: var(--violet); --x: -92px; --y: -134px; --spin: 210deg; --delay: 190ms; }
-    .game-confetti span:nth-child(6) { --confetti-color: var(--gold); --x: 91px; --y: -132px; --spin: -310deg; --delay: 230ms; }
-    .game-confetti span:nth-child(7) { --confetti-color: var(--pink); --x: -124px; --y: 103px; --spin: 300deg; --delay: 270ms; }
-    .game-confetti span:nth-child(8) { --confetti-color: var(--cyan); --x: 125px; --y: 103px; --spin: -240deg; --delay: 310ms; }
-    .egg-card.is-complete .game-confetti span { animation: confetti-burst 1.2s cubic-bezier(.15,.7,.25,1) var(--delay) both; }
+    .game-confetti { position: absolute; z-index: 2; inset: 0; overflow: visible; pointer-events: none; }
+    .game-confetti span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 13px;
+      border-radius: 3px;
+      opacity: 0;
+      background: var(--confetti-color);
+      will-change: transform, opacity;
+    }
+    .egg-card.is-celebrating .game-confetti span {
+      animation: confetti-burst var(--confetti-duration, 1.1s) cubic-bezier(.15,.7,.25,1) var(--delay, 0ms) both;
+    }
     .egg-progress { margin-top: auto; padding-top: 2px; }
     .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #d7d1ec; font-size: 11px; }
     .progress-count { color: var(--cyan); font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
@@ -495,24 +521,39 @@
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     @keyframes breathe { from { opacity: .7; transform: scale(.92); } to { opacity: 1; transform: scale(1.08); } }
     @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes confetti-burst { 0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(1); } }
+    @keyframes egg-wobble {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(-2.5deg); }
+      45% { transform: rotate(2.5deg); }
+      70% { transform: rotate(-1.3deg); }
+    }
+    @keyframes confetti-burst {
+      0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.25); }
+      14% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(1); }
+    }
     @keyframes reward-arrive { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes clap-left { to { transform: rotate(180deg); } }
-    @keyframes clap-right { to { transform: rotate(-180deg); } }
+    @keyframes clap-left { 50% { transform: rotate(150deg) scale(1.08); } to { transform: rotate(180deg); } }
+    @keyframes clap-right { 50% { transform: rotate(-150deg) scale(1.08); } to { transform: rotate(-180deg); } }
+    @keyframes hatchling-cheer {
+      0%, 100% { transform: translateY(-10px) scale(1.06) rotate(0); }
+      42% { transform: translateY(-25px) scale(1.1) rotate(-2deg); }
+      72% { transform: translateY(-12px) scale(1.07) rotate(2deg); }
+    }
 
     @media (min-width: 761px) {
-      .page { padding-bottom: 12px; }
-      .hero { min-height: 0; padding: 18px 20px 8px; }
+      .page { padding-bottom: 20px; }
+      .hero { min-height: 0; padding: 18px 20px 12px; }
       .hero h1 { font-size: clamp(40px, 4.2vw, 58px); }
       .hero-copy > p { margin-top: 12px; font-size: 14px; line-height: 1.45; }
       .hero-actions { margin-top: 12px; }
       .orbit { min-height: 225px; }
-      .messages { min-height: 132px; max-height: 150px; padding: 14px; }
-      .egg-card { padding: 14px 15px 10px; }
-      .egg-scene { width: min(100%, 320px); margin-top: 2px; }
-      .egg-hint { min-height: 28px; margin-top: 7px; }
-      .egg-reward { margin-top: 7px; padding: 10px 12px; }
-      .footer { margin-top: 12px; }
+      .messages { min-height: 170px; max-height: 260px; padding: 18px; }
+      .egg-card { padding: 23px 25px 20px; }
+      .egg-scene { width: min(100%, 430px); margin-top: 8px; }
+      .egg-hint { min-height: 30px; margin-top: 9px; }
+      .egg-reward { margin-top: 10px; padding: 14px 16px; }
+      .footer { margin-top: 20px; }
     }
     @media (max-width: 760px) {
       .hero { min-height: 0; grid-template-columns: 1fr; gap: 0; padding: 45px 4px 24px; }
@@ -668,6 +709,16 @@
                 <path d="m310 47 4-9 4 9 9 4-9 4-4 9-4-9-9-4z" fill="#89f0c2"/>
               </g>
 
+              <g class="shell-top">
+                <path d="M210 23C274 23 319 78 323 145l-20 12-20-11-20 13-20-12-22 13-19-12-21 13-20-12-21 12-21-14-20 11C123 88 151 24 210 23Z" fill="url(#eggShell)" stroke="#fff4d5" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M157 66c14-19 31-27 53-27" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".55"/>
+                <path d="M146 95c8-13 13-19 22-25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+              </g>
+              <g class="shell-bottom">
+                <path d="m119 145 21 13 20-12 21 14 21-13 19 12 22-13 20 12 20-13 20 11 20-12c-5 70-47 120-113 122-67-2-109-50-111-121Z" fill="url(#eggShade)" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M142 202c14 33 37 52 68 55" fill="none" stroke="#f1e8ff" stroke-linecap="round" stroke-width="5" opacity=".34"/>
+              </g>
+
               <g class="hatchling">
                 <path d="M169 247c6-17 23-26 41-26s35 9 41 26" fill="#5c63a9" opacity=".55"/>
                 <path d="M163 199q0-12 12-12h70q12 0 12 12v54q0 12-12 12h-70q-12 0-12-12z" fill="url(#robotBody)" stroke="#eeeaff" stroke-width="3"/>
@@ -697,16 +748,6 @@
                 </g>
               </g>
 
-              <g class="shell-top">
-                <path d="M210 23C274 23 319 78 323 145l-20 12-20-11-20 13-20-12-22 13-19-12-21 13-20-12-21 12-21-14-20 11C123 88 151 24 210 23Z" fill="url(#eggShell)" stroke="#fff4d5" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M157 66c14-19 31-27 53-27" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="7" opacity=".55"/>
-                <path d="M146 95c8-13 13-19 22-25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".55"/>
-              </g>
-              <g class="shell-bottom">
-                <path d="m119 145 21 13 20-12 21 14 21-13 19 12 22-13 20 12 20-13 20 11 20-12c-5 70-47 120-113 122-67-2-109-50-111-121Z" fill="url(#eggShade)" stroke="#d9c8ff" stroke-width="4" stroke-linejoin="round"/>
-                <path d="M142 202c14 33 37 52 68 55" fill="none" stroke="#f1e8ff" stroke-linecap="round" stroke-width="5" opacity=".34"/>
-              </g>
-
               <g aria-hidden="true">
                 <path class="crack-glow crack-glow-one" d="m211 55-8 18 12 8-15 17 10 8-12 15"/>
                 <path class="crack crack-one" d="m211 55-8 18 12 8-15 17 10 8-12 15"/>
@@ -718,10 +759,7 @@
                 <path class="crack" d="m202 119-14 15 6 12-15 15"/>
               </g>
             </svg>
-            <div class="game-confetti" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span>
-            </div>
+            <div class="game-confetti" id="game-confetti" aria-hidden="true"></div>
           </div>
           <div class="egg-progress" id="egg-progress" role="status" aria-live="polite" aria-atomic="true">
             <div class="progress-heading">
@@ -737,9 +775,9 @@
             </div>
             <p class="egg-hint" id="egg-hint">Click all five suggested questions above, in any order. Repeats don't count twice.</p>
           </div>
-          <button class="egg-reward" id="egg-reward" type="button" aria-live="polite" data-i18n-aria="eggRewardLabel" hidden>
-            <strong>Now you're as experienced as Sentinel-IR!</strong>
-            <span data-i18n="eggRewardNote">Five questions. One very well-earned hatchling.</span>
+          <button class="egg-reward" id="egg-reward" type="button" data-i18n-aria="eggRewardLabel" hidden>
+            <strong>🎉 You did it! The little robot is celebrating!</strong>
+            <span data-i18n="eggRewardNote">Tap to launch another confetti burst and make the robot clap again.</span>
           </button>
         </div>
       </section>
@@ -760,6 +798,7 @@
       const eggCount = document.querySelector("#egg-count");
       const eggHint = document.querySelector("#egg-hint");
       const eggReward = document.querySelector("#egg-reward");
+      const confettiLayer = document.querySelector("#game-confetti");
       const eggHeading = document.querySelector("#egg-heading");
       const playgroundUrl = "https://sentinel-ir-playground-dc30c8.gitlab.io/";
       const npmUrl = "https://www.npmjs.com/package/sentinel-ir";
@@ -801,8 +840,8 @@
           eggHint: "Click all five suggested questions above, in any order. Repeats don't count twice.",
           eggAlmost: "One more new question and the little Sentinel-IR bot is out!",
           eggDone: "You did it! All five topics helped the little bot hatch.",
-          eggRewardNote: "Click here to make Sentinel-IR smile and clap!",
-          eggRewardLabel: "Make Sentinel-IR smile and clap",
+          eggRewardNote: "Tap to launch another confetti burst and make the robot clap again.",
+          eggRewardLabel: "Celebrate with the Sentinel-IR robot again",
           eggArtTitle: [
             "A whole, unopened Sentinel-IR egg",
             "A whole, unopened Sentinel-IR egg",
@@ -968,19 +1007,45 @@
         });
       }
 
+      function launchConfetti() {
+        const colors = ["#72e5ff", "#ff8bc2", "#ffdb70", "#89f0c2", "#c59aff"];
+        const fragments = document.createDocumentFragment();
+        const particleCount = 36;
+
+        for (let index = 0; index < particleCount; index += 1) {
+          const angle = (Math.PI * 2 * index) / particleCount - Math.PI / 2;
+          const radius = 92 + (index % 5) * 17;
+          const particle = document.createElement("span");
+          const spin = (index % 2 === 0 ? 1 : -1) * (220 + (index % 4) * 90);
+
+          particle.style.setProperty("--x", `${Math.round(Math.cos(angle) * radius)}px`);
+          particle.style.setProperty("--y", `${Math.round(Math.sin(angle) * radius)}px`);
+          particle.style.setProperty("--spin", `${spin}deg`);
+          particle.style.setProperty("--delay", `${(index % 9) * 16}ms`);
+          particle.style.setProperty("--confetti-duration", `${0.95 + (index % 4) * 0.1}s`);
+          particle.style.setProperty("--confetti-color", colors[index % colors.length]);
+          if (index % 6 === 0) particle.style.borderRadius = "50%";
+          if (index % 4 === 0) particle.style.width = "6px";
+          particle.addEventListener("animationend", () => particle.remove(), { once: true });
+          fragments.append(particle);
+        }
+
+        confettiLayer.replaceChildren(fragments);
+      }
+
       function celebrate() {
+        if (exploredTopics.size !== 5) return;
         window.clearTimeout(celebrationTimer);
         eggCard.classList.remove("is-celebrating");
-        void eggArt.getBoundingClientRect();
+        void eggCard.offsetWidth;
+        launchConfetti();
         eggCard.classList.add("is-celebrating");
         celebrationTimer = window.setTimeout(() => {
           eggCard.classList.remove("is-celebrating");
-        }, 1400);
+        }, 1800);
       }
 
-      eggReward.addEventListener("click", () => {
-        if (exploredTopics.size === 5) celebrate();
-      });
+      eggReward.addEventListener("click", celebrate);
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -1001,6 +1066,7 @@
         const button = event.target.closest("button");
         if (!button) return;
         const intent = button.dataset.intent;
+        const wasComplete = exploredTopics.size === 5;
         if (!exploredTopics.has(intent)) {
           exploredTopics.add(intent);
           updateEgg();
@@ -1008,6 +1074,7 @@
         transcript.push({ kind: "user", text: copy[locale][promptKeys[intent]] });
         transcript.push({ kind: "assistant", intent });
         renderTranscript();
+        if (!wasComplete && exploredTopics.size === 5) celebrate();
       });
 
       document.querySelector("#reset-chat").addEventListener("click", () => {
