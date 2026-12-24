@@ -447,12 +447,15 @@ test("hatch celebration respects the reduced-motion preference", async () => {
 
       const durations = await page.evaluate(() => ({
         confetti: getComputedStyle(document.querySelector("#game-confetti span")).animationDuration,
-        arms: getComputedStyle(document.querySelector("#egg-art .robot-arm-left")).animationDuration
+        arms: getComputedStyle(document.querySelector("#egg-art .robot-arm-left")).animationDuration,
+        hatchlingDelay: getComputedStyle(document.querySelector("#egg-art .hatchling")).transitionDelay
       }));
       assert.ok(parseFloat(durations.confetti) <= 0.01,
         `confetti should respect reduced motion: ${JSON.stringify(durations)}`);
       assert.ok(parseFloat(durations.arms) <= 0.01,
         `robot clapping should respect reduced motion: ${JSON.stringify(durations)}`);
+      assert.equal(durations.hatchlingDelay, "0s",
+        `the hatching reveal should not be delayed for reduced motion: ${JSON.stringify(durations)}`);
     } finally {
       await context.close();
     }
