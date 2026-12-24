@@ -134,7 +134,8 @@ test("five distinct prompts hatch the robot in front of the shell and trigger a 
         const hatchlingOpacity = await art.locator(".hatchling").evaluate(
           (element) => getComputedStyle(element).opacity
         );
-        assert.equal(hatchlingOpacity, "1");
+        assert.ok(Number(hatchlingOpacity) > 0.99,
+          `hatchling should be fully visible after its transition: ${hatchlingOpacity}`);
         assert.match(
           await reward.getAttribute("aria-label"),
           /Celebrate with the Sentinel-IR robot again/i
