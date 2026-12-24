@@ -1,0 +1,44 @@
+name: Guide browser tests
+
+on:
+  pull_request:
+    paths:
+      - "guide/index.html"
+      - "tests/guide.browser.test.cjs"
+      - ".github/workflows/guide-browser-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "guide/index.html"
+      - "tests/guide.browser.test.cjs"
+      - ".github/workflows/guide-browser-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Desktop and mobile-viewport checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install isolated Playwright test dependency
+        run: npm install --prefix "$RUNNER_TEMP/guide-browser-tools" --no-save --no-audit --no-fund playwright@1.66.1
+
+      - name: Install Chromium
+        run: |
+          "$RUNNER_TEMP/guide-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Run guide browser tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/guide-browser-tools/node_modules
+        run: node --test tests/guide.browser.test.cjs

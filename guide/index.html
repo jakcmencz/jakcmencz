@@ -74,18 +74,7 @@
     .top-links { gap: 22px; color: var(--muted); font-size: 13px; }
     .top-links a { text-decoration: none; transition: color .2s ease; }
     .top-links a:hover { color: var(--cyan); }
-    .language-toggle {
-      padding: 8px 11px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--ink);
-      background: rgba(255, 255, 255, .045);
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
-      transition: border-color .2s ease, background .2s ease;
-    }
-    .language-toggle:hover, .reset-chat:hover { border-color: rgba(114, 229, 255, .5); background: rgba(114, 229, 255, .08); }
+    .reset-chat:hover { border-color: rgba(114, 229, 255, .5); background: rgba(114, 229, 255, .08); }
 
     .hero {
       position: relative;
@@ -478,6 +467,19 @@
     .footer { gap: 15px; margin-top: 26px; padding: 0 2px; color: #9694b0; font-size: 11px; }
     .footer a { color: #cbc3e8; text-decoration-color: rgba(203, 195, 232, .35); text-underline-offset: 3px; }
     .footer-note { text-align: right; }
+
+    .noscript-notice {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto 24px;
+      padding: 14px 16px;
+      border: 1px solid rgba(114, 229, 255, .28);
+      border-radius: 14px;
+      color: #e4e1f4;
+      background: rgba(25, 27, 55, .92);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -526,7 +528,6 @@
       .page { width: min(100% - 28px, 1120px); padding-top: 18px; }
       .top-links { gap: 0; font-size: 11px; }
       .top-links a { display: none; }
-      .language-toggle { padding: 7px 9px; }
       .brand { gap: 8px; font-size: 12px; }
       .brand-mark { width: 31px; height: 31px; }
       .hero { padding-top: 38px; }
@@ -556,6 +557,9 @@
   </style>
 </head>
 <body>
+  <noscript>
+    <p class="noscript-notice">JavaScript is disabled. The interactive guide and hatching challenge need JavaScript, but the project links above remain available.</p>
+  </noscript>
   <main class="page">
     <nav class="topbar" aria-label="Main navigation">
       <a class="brand" href="https://github.com/jakcmencz/jakcmencz" aria-label="Jakub's GitHub profile">
@@ -565,7 +569,6 @@
       <div class="top-links">
         <a href="https://sentinel-ir-playground-dc30c8.gitlab.io/" data-i18n="navPlayground">Playground</a>
         <a href="https://github.com/jakcmencz/sentinel-ir" data-i18n="navGithub">GitHub</a>
-        <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch to Czech">Čeština</button>
       </div>
     </nav>
 
@@ -603,13 +606,13 @@
               <button class="reset-chat" id="reset-chat" type="button" data-i18n="reset">Start over</button>
             </div>
           </div>
-          <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
+          <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
             <div class="message">
               <span class="message-avatar" aria-hidden="true">✳</span>
               <div class="bubble">Welcome! I can give you the quick tour, point you to the playground, or explain what Sentinel-IR does (and doesn't do). What are you curious about?</div>
             </div>
           </div>
-          <div class="quick-prompts" aria-label="Suggested questions" data-i18n-aria="suggestions">
+          <div class="quick-prompts" role="group" aria-label="Suggested questions" data-i18n-aria="suggestions">
             <button class="prompt" type="button" data-intent="plain" aria-pressed="false">Explain it simply</button>
             <button class="prompt" type="button" data-intent="how" aria-pressed="false">How does it work?</button>
             <button class="prompt" type="button" data-intent="playground" aria-pressed="false">Show me the playground</button>
@@ -752,7 +755,6 @@
       const messageList = document.querySelector("#messages");
       const form = document.querySelector("#question-form");
       const input = document.querySelector("#question");
-      const localeToggle = document.querySelector("#language-toggle");
       const eggCard = document.querySelector("#egg-card");
       const eggArt = document.querySelector("#egg-art");
       const eggCount = document.querySelector("#egg-count");
@@ -768,13 +770,11 @@
           description: "Meet the Sentinel-IR Guide: a colorful, no-API project guide with plain-language answers, a live playground, and honest limitations.",
           navPlayground: "Playground",
           navGithub: "GitHub",
-          language: "Čeština",
-          languageLabel: "Switch to Czech",
           eyebrow: "Your friendly project guide",
           headline: "Code has a map.",
           headlineAccent: "Let's explore.",
           intro: "Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.",
-          askCta: "✦  Ask me anything",
+          askCta: "✦  Ask the guide",
           playgroundCta: "Open the live playground ↗",
           tagPrompt: "Less prompt baggage",
           tagStructure: "More useful structure",
@@ -783,7 +783,7 @@
           chatSubheading: "Pick a prompt or type your question",
           chatTitle: "Sentinel-IR Guide",
           chatStatus: "Here to help",
-          reset: "Start over",
+          reset: "Clear chat",
           suggestions: "Suggested questions",
           inputLabel: "Ask the Sentinel-IR Guide a question",
           placeholder: "Type a question…",
@@ -833,86 +833,10 @@
             playground: "The quickest way to see what it does is to try the live playground. No installation needed.",
             languages: "The library currently supports JavaScript, TypeScript, TSX, Python, and Rust.",
             security: "No—Sentinel-IR is not a complete security scanner. A low risk label is not a safety guarantee, and analysis can be incomplete. Use it as extra context, not a replacement for security review and tests.",
-            mcp: "Sentinel-IR-MCP is a local, read-only helper for compatible AI clients. It can inspect only folders you explicitly allow; it doesn't edit files, run commands, or open network connections.",
+            mcp: "Sentinel-IR-MCP is a local, read-only helper for compatible AI clients. It reads only folders you explicitly allow; its analysis tools do not modify project files, execute code, or open network connections. If enabled, optional audit logging writes local tool-call metadata outside the project, never source code.",
             install: "The easiest first step is the browser playground—nothing to install. If you'd like to build with the library, find the npm package here.",
             ai: "The idea is to give an AI a compact structural view of code instead of the whole file. This can reduce prompt baggage, but it doesn't eliminate prompt injection or replace careful review.",
             maintainer: "Jakub is the project maintainer. He sets the direction, writes the specs, decides what counts as good evidence, and approves releases. AI agents help with implementation; tests and CI are part of the process."
-          }
-        },
-        cs: {
-          pageTitle: "Průvodce Sentinel-IR — Mapa ke kódu",
-          description: "Poznej průvodce Sentinel-IR: barevný webový průvodce projektu, který odpovídá česky, bez AI API a bez odesílání dotazů.",
-          navPlayground: "Vyzkoušet",
-          navGithub: "GitHub",
-          language: "English",
-          languageLabel: "Switch to English",
-          eyebrow: "Tvůj přátelský průvodce projektem",
-          headline: "Kód má svou mapu.",
-          headlineAccent: "Pojďme ji prozkoumat.",
-          intro: "Ahoj, jsem průvodce Sentinel-IR. Vysvětlím, jak projekt převádí zdrojový kód do přehledné mapy, nebo ti ukážu, kde začít.",
-          askCta: "✦  Zeptej se mě",
-          playgroundCta: "Otevřít živé hřiště ↗",
-          tagPrompt: "Méně textu pro AI",
-          tagStructure: "Užitečná struktura",
-          tagLimits: "Na rovinu o limitech",
-          chatHeading: "Stačí malý kontext.",
-          chatSubheading: "Vyber otázku nebo napiš vlastní",
-          chatTitle: "Průvodce Sentinel-IR",
-          chatStatus: "Rád pomůžu",
-          reset: "Začít znovu",
-          suggestions: "Návrhy otázek",
-          inputLabel: "Polož průvodci Sentinel-IR otázku",
-          placeholder: "Napiš otázku…",
-          send: "Odeslat otázku",
-          privacy: "Jsem malý průvodce s předpřipravenými odpověďmi, ne generativní AI. Běžím přímo v prohlížeči, nepoužívám API a tvé otázky nikam neposílám.",
-          footerLine: "Vytvořeno se zvědavostí, testy a zdravou nedůvěrou k „asi bezpečné“.",
-          footerNote: "Pro lidi a agenty, které tvoří.",
-          meetJakub: "Poznej Jakuba ↗",
-          welcome: "Vítej! Jednoduše vysvětlím, co projekt dělá, ukážu ti hřiště nebo pomůžu zjistit, jestli se ti hodí. Vyber si otázku níže, nebo napiš vlastní.",
-          fallback: "Na tuhle otázku nemám připravenou přesnou odpověď. Zkus se zeptat, co Sentinel-IR dělá, jak funguje, jaké jazyky podporuje nebo jestli je to bezpečnostní skener.",
-          eggEyebrow: "Malá výzva",
-          eggHeading: "Ve vajíčku se něco klubá.",
-          eggIntro: "Prozkoumej všech pět rychlých otázek. Každé nové téma přiblíží robota k vylíhnutí.",
-          eggProgressLabel: "Různých otázek prozkoumáno",
-          eggHint: "Klikni na všech pět navržených otázek výše, v libovolném pořadí. Opakování se nepočítá.",
-          eggAlmost: "Ještě jedna nová otázka a malý robot Sentinel-IR bude venku!",
-          eggDone: "Dokázal/a jsi to! Všech pět témat pomohlo robotkovi vylíhnout se.",
-          eggRewardNote: "Klikni sem a Sentinel-IR se usměje a zatleská!",
-          eggRewardLabel: "Nechat Sentinel-IR usmát se a zatleskat",
-          eggArtTitle: [
-            "Celé, dosud neotevřené vajíčko Sentinel-IR",
-            "Celé, dosud neotevřené vajíčko Sentinel-IR",
-            "Na vajíčku Sentinel-IR se objevují praskliny",
-            "Robot Sentinel-IR vykukuje z napůl otevřeného vajíčka",
-            "Celý robot Sentinel-IR se dere z rozbité skořápky",
-            "Samostatný, plně vylíhnutý robot Sentinel-IR"
-          ],
-          eggArtDesc: [
-            "Odpověz na pět různých rychlých otázek a vylíhne se robot.",
-            "Prozkoumána jedna otázka; vajíčko zůstává celé a neporušené.",
-            "Prozkoumány dvě otázky; na vajíčku se objevují viditelné praskliny.",
-            "Prozkoumány tři otázky; horní polovina robota vykukuje ven.",
-            "Prozkoumány čtyři otázky; celý robot se dere z rozbité skořápky.",
-            "Prozkoumáno všech pět otázek; zůstal jen vylíhnutý robot."
-          ],
-          promptPlain: "Vysvětli mi to jednoduše",
-          promptHow: "Jak to funguje?",
-          promptPlayground: "Chci si to vyzkoušet",
-          promptSecurity: "Je to bezpečnostní skener?",
-          promptLanguages: "Jaké jazyky podporuje?",
-          linkPlayground: "Vyzkoušet živé hřiště ↗",
-          linkNpm: "Zobrazit balíček na npm ↗",
-          linkMcp: "Poznat Sentinel-IR-MCP ↗",
-          answer: {
-            plain: "Jednoduše řečeno: Sentinel-IR vytvoří stručnou mapu souboru se zdrojovým kódem. AI pak nemusí číst každý řádek — uvidí užitečné body, například importy, routy nebo signály rizik.",
-            how: "Sentinel-IR pomocí Tree-sitteru přečte strukturu podporovaného kódu a převede ji na přehlednou mapu. Většinu komentářů, textů a těl funkcí záměrně vynechává — je to mapa, ne kopie zdrojového kódu.",
-            playground: "Nejrychleji zjistíš, jak to funguje, když otevřeš živé hřiště. Nic se neinstaluje.",
-            languages: "Knihovna aktuálně podporuje JavaScript, TypeScript, TSX, Python a Rust.",
-            security: "Ne — Sentinel-IR není úplný bezpečnostní skener. Nízké hodnocení rizika nezaručuje bezpečnost a analýza může být neúplná. Ber ho jako doplňující kontext, ne jako náhradu bezpečnostní kontroly a testů.",
-            mcp: "Sentinel-IR-MCP je lokální pomocník pro kompatibilní AI nástroje, který soubory pouze čte. Prohlíží jen složky, které výslovně povolíš; neupravuje soubory, nespouští příkazy a nepřipojuje se k síti.",
-            install: "Nejjednodušší začátek je webové hřiště — nic neinstaluješ. Pokud chceš knihovnu použít ve svém projektu, tady najdeš balíček pro npm.",
-            ai: "Cílem je dát AI stručný přehled struktury kódu místo celého souboru. Může to omezit zbytečný text v zadání, ale neodstraní to prompt injection ani potřebu pečlivé kontroly.",
-            maintainer: "Jakub je správcem projektu. Určuje jeho směr, připravuje zadání, rozhoduje, jaké důkazy stačí, a schvaluje vydání. S implementací pomáhají AI agenti; testy a CI jsou součástí procesu."
           }
         }
       };
@@ -924,18 +848,18 @@
         languages: "promptLanguages"
       };
       const keywordGroups = {
-        security: ["security", "scanner", "secure", "safe", "safety", "risk", "trust", "vulnerabil", "bezpec", "zabezpec", "skener", "rizik", "duverovat"],
-        languages: ["language", "languages", "javascript", "typescript", "python", "rust", "tsx", "jazyk", "jazyc", "podpor"],
-        playground: ["playground", "demo", "try", "browser", "online", "live", "vyzkous", "zkus", "ukaz", "prohlizec", "hriste"],
-        install: ["install", "npm", "package", "getting started", "first step", "nainstal", "instal", "balicek", "zacat"],
-        mcp: ["mcp", "filesystem", "folder", "local", "permission", "read-only", "slozk", "lokal", "opravnen"],
-        maintainer: ["who", "author", "jakub", "maintainer", "built by", "kdo", "autor", "udelal", "tvurc"],
-        plain: ["what", "explain", "simple", "simply", "sentinel", "project", "library", "tool", "map", "co je", "co dela", "vysvetli", "jednoduse", "jednoduch", "mapa"],
-        how: ["how", "work", "works", "tree-sitter", "treesitter", "parse", "parsing", "jak", "funguje", "princip", "kapotou"],
-        ai: ["agent", "llm", "token", "prompt", "umelou inteligenc", "umela inteligenc"]
+        security: ["security", "scanner", "secure", "safe", "safety", "risk", "trust", "vulnerabil"],
+        languages: ["language", "languages", "javascript", "typescript", "python", "rust", "tsx"],
+        playground: ["playground", "demo", "try", "browser", "online", "live"],
+        install: ["install", "npm", "package", "getting started", "first step"],
+        mcp: ["mcp", "filesystem", "folder", "local", "permission", "read-only"],
+        maintainer: ["who", "author", "jakub", "maintainer", "built by"],
+        plain: ["what", "explain", "simple", "simply", "sentinel", "project", "library", "tool", "map"],
+        how: ["how", "work", "works", "tree-sitter", "treesitter", "parse", "parsing"],
+        ai: ["agent", "llm", "token", "prompt", "artificial intelligence"]
       };
 
-      let locale = navigator.language.toLowerCase().startsWith("cs") ? "cs" : "en";
+      const locale = "en";
       let transcript = [{ kind: "assistant", key: "welcome" }];
       const exploredTopics = new Set();
       let celebrationTimer;
@@ -954,12 +878,10 @@
           if (words[key]) element.setAttribute("aria-label", words[key]);
         });
         input.placeholder = words.placeholder;
-        localeToggle.textContent = words.language;
-        localeToggle.setAttribute("aria-label", words.languageLabel);
         document.querySelectorAll(".prompt").forEach((button) => {
           button.textContent = words[promptKeys[button.dataset.intent]];
         });
-        renderTranscript();
+        renderTranscript({ rebuild: true });
         updateEgg();
       }
 
@@ -1016,8 +938,11 @@
         return row;
       }
 
-      function renderTranscript() {
-        messageList.replaceChildren(...transcript.map(createMessage));
+      function renderTranscript({ rebuild = false } = {}) {
+        if (rebuild) messageList.replaceChildren();
+        const renderedCount = messageList.childElementCount;
+        const pendingMessages = transcript.slice(rebuild ? 0 : renderedCount);
+        messageList.append(...pendingMessages.map(createMessage));
         messageList.scrollTop = messageList.scrollHeight;
       }
 
@@ -1085,15 +1010,10 @@
         renderTranscript();
       });
 
-      localeToggle.addEventListener("click", () => {
-        locale = locale === "en" ? "cs" : "en";
-        setInterfaceLanguage();
-      });
-
       document.querySelector("#reset-chat").addEventListener("click", () => {
         transcript = [{ kind: "assistant", key: "welcome" }];
         input.value = "";
-        renderTranscript();
+        renderTranscript({ rebuild: true });
         input.focus();
       });
 
