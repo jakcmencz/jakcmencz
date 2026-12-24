@@ -557,6 +557,9 @@
   </style>
 </head>
 <body>
+  <noscript>
+    <p class="noscript-notice">JavaScript is disabled. The interactive guide and hatching challenge need JavaScript, but the project links above remain available.</p>
+  </noscript>
   <main class="page">
     <nav class="topbar" aria-label="Main navigation">
       <a class="brand" href="https://github.com/jakcmencz/jakcmencz" aria-label="Jakub's GitHub profile">
@@ -609,7 +612,7 @@
               <div class="bubble">Welcome! I can give you the quick tour, point you to the playground, or explain what Sentinel-IR does (and doesn't do). What are you curious about?</div>
             </div>
           </div>
-          <div class="quick-prompts" aria-label="Suggested questions" data-i18n-aria="suggestions">
+          <div class="quick-prompts" role="group" aria-label="Suggested questions" data-i18n-aria="suggestions">
             <button class="prompt" type="button" data-intent="plain" aria-pressed="false">Explain it simply</button>
             <button class="prompt" type="button" data-intent="how" aria-pressed="false">How does it work?</button>
             <button class="prompt" type="button" data-intent="playground" aria-pressed="false">Show me the playground</button>
@@ -747,9 +750,6 @@
       <span class="footer-note"><span data-i18n="footerNote">Made for humans and the agents they build.</span> <a href="https://github.com/jakcmencz/jakcmencz" data-i18n="meetJakub">Meet Jakub ↗</a></span>
     </footer>
   </main>
-  <noscript>
-    <p class="noscript-notice">JavaScript is disabled. The interactive guide and hatching challenge need JavaScript, but the project links above remain available.</p>
-  </noscript>
   <script>
     (() => {
       const messageList = document.querySelector("#messages");
