@@ -467,6 +467,19 @@
     .footer { gap: 15px; margin-top: 26px; padding: 0 2px; color: #9694b0; font-size: 11px; }
     .footer a { color: #cbc3e8; text-decoration-color: rgba(203, 195, 232, .35); text-underline-offset: 3px; }
     .footer-note { text-align: right; }
+
+    .noscript-notice {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto 24px;
+      padding: 14px 16px;
+      border: 1px solid rgba(114, 229, 255, .28);
+      border-radius: 14px;
+      color: #e4e1f4;
+      background: rgba(25, 27, 55, .92);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -590,7 +603,7 @@
               <button class="reset-chat" id="reset-chat" type="button" data-i18n="reset">Start over</button>
             </div>
           </div>
-          <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text">
+          <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
             <div class="message">
               <span class="message-avatar" aria-hidden="true">✳</span>
               <div class="bubble">Welcome! I can give you the quick tour, point you to the playground, or explain what Sentinel-IR does (and doesn't do). What are you curious about?</div>
@@ -734,6 +747,9 @@
       <span class="footer-note"><span data-i18n="footerNote">Made for humans and the agents they build.</span> <a href="https://github.com/jakcmencz/jakcmencz" data-i18n="meetJakub">Meet Jakub ↗</a></span>
     </footer>
   </main>
+  <noscript>
+    <p class="noscript-notice">JavaScript is disabled. The interactive guide and hatching challenge need JavaScript, but the project links above remain available.</p>
+  </noscript>
   <script>
     (() => {
       const messageList = document.querySelector("#messages");
@@ -758,7 +774,7 @@
           headline: "Code has a map.",
           headlineAccent: "Let's explore.",
           intro: "Hey, I'm the Sentinel-IR Guide. Ask me how the project turns source code into a compact map—or let me point you to the right place to start.",
-          askCta: "✦  Ask me anything",
+          askCta: "✦  Ask the guide",
           playgroundCta: "Open the live playground ↗",
           tagPrompt: "Less prompt baggage",
           tagStructure: "More useful structure",
@@ -767,7 +783,7 @@
           chatSubheading: "Pick a prompt or type your question",
           chatTitle: "Sentinel-IR Guide",
           chatStatus: "Here to help",
-          reset: "Start over",
+          reset: "Clear chat",
           suggestions: "Suggested questions",
           inputLabel: "Ask the Sentinel-IR Guide a question",
           placeholder: "Type a question…",
@@ -865,7 +881,7 @@
         document.querySelectorAll(".prompt").forEach((button) => {
           button.textContent = words[promptKeys[button.dataset.intent]];
         });
-        renderTranscript();
+        renderTranscript({ rebuild: true });
         updateEgg();
       }
 
@@ -922,8 +938,11 @@
         return row;
       }
 
-      function renderTranscript() {
-        messageList.replaceChildren(...transcript.map(createMessage));
+      function renderTranscript({ rebuild = false } = {}) {
+        if (rebuild) messageList.replaceChildren();
+        const renderedCount = messageList.childElementCount;
+        const pendingMessages = transcript.slice(rebuild ? 0 : renderedCount);
+        messageList.append(...pendingMessages.map(createMessage));
         messageList.scrollTop = messageList.scrollHeight;
       }
 
@@ -994,7 +1013,7 @@
       document.querySelector("#reset-chat").addEventListener("click", () => {
         transcript = [{ kind: "assistant", key: "welcome" }];
         input.value = "";
-        renderTranscript();
+        renderTranscript({ rebuild: true });
         input.focus();
       });
 
