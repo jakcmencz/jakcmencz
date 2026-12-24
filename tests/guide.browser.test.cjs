@@ -89,7 +89,7 @@ test("guide stays inside common desktop and mobile viewport widths", async () =>
   }
 });
 
-test("five distinct prompts hatch the robot in front of the shell and trigger a full celebration", async () => {
+test("five distinct prompts crack the whole egg, then reveal the robot in stages and trigger a full celebration", async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const width of [390, 1280]) {
@@ -108,11 +108,72 @@ test("five distinct prompts hatch the robot in front of the shell and trigger a 
         assert.equal(await count.textContent(), "1 / 5");
         assert.equal(await reward.isHidden(), true);
 
-        for (const index of [1, 2, 3, 4]) {
-          await activate(prompts.nth(index), isTouchViewport);
-          assert.equal(await egg.getAttribute("data-stage"), String(index + 1));
-        }
+        const layers = await art.evaluate((svg) => {
+          const order = Array.from(svg.children).map((child) => child.getAttribute("class"));
+          return {
+            order,
+            wholeOpacity: getComputedStyle(svg.querySelector(".egg-whole")).opacity,
+            robotOpacity: getComputedStyle(svg.querySelector(".hatchling")).opacity
+          };
+        });
+        assert.ok(
+          layers.order.indexOf("hatchling") < layers.order.indexOf("shell-top") &&
+          layers.order.indexOf("hatchling") < layers.order.indexOf("shell-bottom"),
+          "the robot must stay behind both shell halves"
+        );
+        assert.ok(Number(layers.wholeOpacity) > 0.99,
+          "the closed egg should render as one complete shell");
+        assert.ok(Number(layers.robotOpacity) < 0.01,
+          "the robot must be hidden before the shell opens");
 
+        await activate(prompts.nth(1), isTouchViewport);
+        assert.equal(await egg.getAttribute("data-stage"), "2");
+        await page.waitForTimeout(300);
+        const cracked = await art.evaluate((svg) => ({
+          wholeOpacity: getComputedStyle(svg.querySelector(".egg-whole")).opacity,
+          robotOpacity: getComputedStyle(svg.querySelector(".hatchling")).opacity,
+          crackOpacity: getComputedStyle(svg.querySelector(".crack-one")).opacity
+        }));
+        assert.ok(Number(cracked.wholeOpacity) > 0.99,
+          "cracks should appear on a still-complete egg");
+        assert.ok(Number(cracked.robotOpacity) < 0.01,
+          "the robot must remain hidden while the cracked shell is closed");
+        assert.ok(Number(cracked.crackOpacity) > 0.99,
+          "the shell should show its first visible cracks");
+
+        await activate(prompts.nth(2), isTouchViewport);
+        assert.equal(await egg.getAttribute("data-stage"), "3");
+        await page.waitForTimeout(260);
+        const firstOpening = await art.evaluate((svg) => ({
+          wholeOpacity: getComputedStyle(svg.querySelector(".egg-whole")).opacity,
+          topTransform: getComputedStyle(svg.querySelector(".shell-top")).transform,
+          robotOpacity: getComputedStyle(svg.querySelector(".hatchling")).opacity
+        }));
+        assert.ok(Number(firstOpening.wholeOpacity) < 0.05,
+          "the unbroken shell mask should disappear as the top opens");
+        assert.notEqual(firstOpening.topTransform, "none",
+          "the top shell should visibly lift before the robot appears");
+        assert.ok(Number(firstOpening.robotOpacity) < 0.01,
+          "the robot should wait until the shell has started opening");
+
+        await page.waitForTimeout(720);
+        const peekingOpacity = Number(await art.locator(".hatchling").evaluate(
+          (element) => getComputedStyle(element).opacity
+        ));
+        assert.ok(peekingOpacity > 0.5 && peekingOpacity < 1,
+          `the robot should emerge gradually through the opening: ${peekingOpacity}`);
+
+        await activate(prompts.nth(3), isTouchViewport);
+        assert.equal(await egg.getAttribute("data-stage"), "4");
+        await page.waitForTimeout(950);
+        const emergingOpacity = Number(await art.locator(".hatchling").evaluate(
+          (element) => getComputedStyle(element).opacity
+        ));
+        assert.ok(emergingOpacity > 0.99,
+          `the robot should be fully visible as it clears the lower shell: ${emergingOpacity}`);
+
+        await activate(prompts.nth(4), isTouchViewport);
+        assert.equal(await egg.getAttribute("data-stage"), "5");
         assert.equal(await count.textContent(), "5 / 5");
         assert.equal(await reward.isVisible(), true);
         assert.match(await page.locator("#egg-heading").textContent(), /Hatched!/);
@@ -125,8 +186,9 @@ test("five distinct prompts hatch the robot in front of the shell and trigger a 
           Array.from(svg.children).map((child) => child.getAttribute("class"))
         );
         assert.ok(
-          svgOrder.indexOf("shell-bottom") < svgOrder.indexOf("hatchling"),
-          "the hatchling must render in front of both shell halves"
+          svgOrder.indexOf("hatchling") < svgOrder.indexOf("shell-top") &&
+          svgOrder.indexOf("hatchling") < svgOrder.indexOf("shell-bottom"),
+          "the hatchling must stay behind both shell halves"
         );
         await page.waitForFunction(() =>
           Number(getComputedStyle(document.querySelector("#egg-art .hatchling")).opacity) > 0.99
@@ -386,12 +448,15 @@ test("hatch celebration respects the reduced-motion preference", async () => {
 
       const durations = await page.evaluate(() => ({
         confetti: getComputedStyle(document.querySelector("#game-confetti span")).animationDuration,
-        arms: getComputedStyle(document.querySelector("#egg-art .robot-arm-left")).animationDuration
+        arms: getComputedStyle(document.querySelector("#egg-art .robot-arm-left")).animationDuration,
+        hatchlingDelay: getComputedStyle(document.querySelector("#egg-art .hatchling")).transitionDelay
       }));
       assert.ok(parseFloat(durations.confetti) <= 0.01,
         `confetti should respect reduced motion: ${JSON.stringify(durations)}`);
       assert.ok(parseFloat(durations.arms) <= 0.01,
         `robot clapping should respect reduced motion: ${JSON.stringify(durations)}`);
+      assert.equal(durations.hatchlingDelay, "0s",
+        `the hatching reveal should not be delayed for reduced motion: ${JSON.stringify(durations)}`);
     } finally {
       await context.close();
     }
