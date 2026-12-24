@@ -322,7 +322,8 @@ test("MCP guide wording explains the opt-in audit log accurately", async () => {
   try {
     const { context, page } = await createPage(browser, 1280);
     try {
-      await page.locator('.prompt[data-intent="mcp"]').click();
+      await page.locator("#question").fill("What is the MCP server and what folders can it read?");
+      await page.locator("#question").press("Enter");
       const answer = await page.locator("#messages").textContent();
       assert.match(answer, /do not modify project files/i);
       assert.match(answer, /optional audit logging/i);
