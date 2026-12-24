@@ -183,3 +183,25 @@ test("visitors without JavaScript receive a clear explanation", async () => {
     await browser.close();
   }
 });
+
+test("guide labels its interactive groups and opens project links safely", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page } = await createPage(browser, 1280);
+    try {
+      assert.equal(await page.locator("#messages").getAttribute("aria-label"), "Conversation");
+      assert.equal(await page.locator(".quick-prompts").getAttribute("role"), "group");
+      await page.locator('.prompt[data-intent="playground"]').click();
+      const link = page.locator("#messages .answer-link").last();
+      assert.equal(await link.getAttribute("href"),
+        "https://sentinel-ir-playground-dc30c8.gitlab.io/");
+      assert.equal(await link.getAttribute("target"), "_blank");
+      assert.match(await link.getAttribute("rel"), /noopener/);
+      assert.match(await link.getAttribute("rel"), /noreferrer/);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
